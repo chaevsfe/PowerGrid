@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,6 +16,7 @@
  */
 package org.patryk3211.powergrid.network.packets;
 
+import org.patryk3211.powergrid.network.PacketChecks;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -80,6 +82,8 @@ public class SaveSchematicC2SPacket implements SimplePacket {
     public void handle(Supplier<NetworkManager.PacketContext> context) {
         var ctx = context.get();
         ctx.queue(() -> {
+            if(!PacketChecks.canEdit(ctx.getPlayer(), pos))
+                return;
             var world = ctx.getPlayer().level();
             var be = world.getBlockEntity(pos);
             if(be instanceof CircuitDesignTableBlockEntity table) {

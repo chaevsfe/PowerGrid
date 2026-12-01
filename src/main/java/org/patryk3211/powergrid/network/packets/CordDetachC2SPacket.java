@@ -1,5 +1,7 @@
 package org.patryk3211.powergrid.network.packets;
 
+import net.minecraft.core.BlockPos;
+import org.patryk3211.powergrid.network.PacketChecks;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.network.FriendlyByteBuf;
 import org.patryk3211.powergrid.electricity.wire.powercord.CordEntity;
@@ -35,6 +37,16 @@ public class CordDetachC2SPacket implements SimplePacket {
             var level = player.level();
             var entity = level.getEntity(entityId);
             if(!(entity instanceof CordEntity cord))
+                return;
+            if(!PacketChecks.inReach(player, entity))
+                return;
+            var endpoint1 = cord.getEndpoint1();
+            var endpoint2 = cord.getEndpoint2();
+            if(endpoint1 == null || endpoint2 == null)
+                return;
+            if(!PacketChecks.mayEdit(player, BlockPos.containing(endpoint1.getExactPosition(level))))
+                return;
+            if(!PacketChecks.mayEdit(player, BlockPos.containing(endpoint2.getExactPosition(level))))
                 return;
             cord.cordDetach(player, secondEndpoint);
         });

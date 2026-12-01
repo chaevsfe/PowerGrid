@@ -1,5 +1,6 @@
 package org.patryk3211.powergrid.network.packets;
 
+import org.patryk3211.powergrid.network.PacketChecks;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -41,9 +42,9 @@ public class EnergyMeterInteractionC2SPacket implements SimplePacket {
             var player = ctx.getPlayer();
             var level = player.level();
 
-            if(!(level.getBlockEntity(pos) instanceof EnergyMeterBlockEntity meter))
+            if(!PacketChecks.canEdit(player, pos))
                 return;
-            if(!player.mayInteract(level, pos))
+            if(!(level.getBlockEntity(pos) instanceof EnergyMeterBlockEntity meter))
                 return;
             switch(action) {
                 case ZERO -> meter.zero();

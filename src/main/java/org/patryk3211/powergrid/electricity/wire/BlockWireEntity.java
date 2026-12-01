@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -164,6 +165,13 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
 
     public float getTotalLength() {
         return totalLength;
+    }
+
+    public Vec3 endPosition() {
+        var pos = position();
+        for(var segment : segments)
+            pos = pos.add(segment.vector());
+        return pos;
     }
 
     @Override

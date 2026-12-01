@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,6 +16,8 @@
  */
 package org.patryk3211.powergrid.network.packets;
 
+import net.minecraft.core.BlockPos;
+import org.patryk3211.powergrid.network.PacketChecks;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.InteractionHand;
@@ -58,6 +61,10 @@ public class BlockWireAttachC2SPacket implements SimplePacket {
                 PowerGrid.LOGGER.error("Received block wire attach packet with invalid entity");
                 return;
             }
+            if(!PacketChecks.inReach(player, wire))
+                return;
+            if(!PacketChecks.mayEdit(player, wire.blockPosition()) || !PacketChecks.mayEdit(player, BlockPos.containing(wire.endPosition())))
+                return;
             var stack = player.getItemInHand(InteractionHand.MAIN_HAND);
             if(!IWire.isWire(player.level(), stack.getItem())) {
                 PowerGrid.LOGGER.error("Received wire attach packet for player whose not holding a wire");
@@ -74,6 +81,8 @@ public class BlockWireAttachC2SPacket implements SimplePacket {
                 PowerGrid.LOGGER.error("Received wire segment length out of bounds");
                 return;
             }
+            if(!PacketChecks.mayEdit(player, BlockPos.containing(segment.start.relative(segment.direction, gridPoint / 16f))))
+                return;
 
             var existingEndpoint = WireEndpointType.deserialize(stack.getTagElement("Connection"));
 

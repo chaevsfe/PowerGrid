@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,6 +16,7 @@
  */
 package org.patryk3211.powergrid.network.packets;
 
+import org.patryk3211.powergrid.network.PacketChecks;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;
@@ -55,7 +57,11 @@ public class MultimeterDataC2SPacket implements SimplePacket {
                 return;
             var level = player.level();
             var entity = level.getEntity(wire);
-            if(entity == null)
+            if(!(entity instanceof BaseWireEntity))
+                return;
+            if(!PacketChecks.inReach(player, entity))
+                return;
+            if(!entity.getBoundingBox().inflate(1).contains(new Vec3(point.x, point.y, point.z)))
                 return;
             if(multimeter.getMode(stack) != 1)
                 multimeter.setMode(stack, 1);

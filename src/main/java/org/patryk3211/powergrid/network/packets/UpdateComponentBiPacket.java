@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,6 +16,7 @@
  */
 package org.patryk3211.powergrid.network.packets;
 
+import org.patryk3211.powergrid.network.PacketChecks;
 import dev.architectury.networking.NetworkManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -26,6 +28,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.patryk3211.powergrid.circuits.circuitboard.CircuitBoardBlockEntity;
 import org.patryk3211.powergrid.circuits.components.properties.ComponentProperty;
+import org.patryk3211.powergrid.circuits.components.properties.PropertyEntry;
 import org.patryk3211.powergrid.circuits.schematic.PlacedComponent;
 import org.patryk3211.powergrid.collections.ModdedBlockEntities;
 import org.patryk3211.powergrid.network.SimplePacket;
@@ -75,8 +78,16 @@ public class UpdateComponentBiPacket implements SimplePacket {
     public void handle(Level world) {
         var be = world.getBlockEntity(pos, ModdedBlockEntities.CIRCUIT_BOARD.get());
         be.ifPresent(circuit -> {
-            var placed = circuit.getSchematic().components().get(componentId);
-            var entry = placed.getEntry(propertyId);
+            var components = circuit.getSchematic().components();
+            if(componentId < 0 || componentId >= components.size())
+                return;
+            var placed = components.get(componentId);
+            PropertyEntry<?> entry;
+            try {
+                entry = placed.getEntry(propertyId);
+            } catch(IllegalArgumentException e) {
+                return;
+            }
             entry.read(propertyValue);
             placed.stateUpdated();
             if(!world.isClientSide) {
@@ -94,7 +105,7 @@ public class UpdateComponentBiPacket implements SimplePacket {
 
     public void handleServer(Player player) {
         var world = player.level();
-        if(!player.mayInteract(world, pos))
+        if(!PacketChecks.canEdit(player, pos))
             return;
         handle(world);
     }

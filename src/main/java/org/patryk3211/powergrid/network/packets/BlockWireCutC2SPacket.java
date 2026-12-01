@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,6 +16,9 @@
  */
 package org.patryk3211.powergrid.network.packets;
 
+import org.patryk3211.powergrid.collections.ModdedItems;
+import net.minecraft.core.BlockPos;
+import org.patryk3211.powergrid.network.PacketChecks;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
@@ -91,6 +95,19 @@ public class BlockWireCutC2SPacket implements SimplePacket {
                 PowerGrid.LOGGER.error("Received block wire cut packet with invalid entity");
                 return;
             }
+            var player = ctx.getPlayer();
+            if(player.getMainHandItem().getItem() != ModdedItems.WIRE_CUTTER.get()
+                    && player.getOffhandItem().getItem() != ModdedItems.WIRE_CUTTER.get())
+                return;
+            if(!PacketChecks.inReach(player, wire))
+                return;
+            if(!PacketChecks.mayEdit(player, wire.blockPosition()) || !PacketChecks.mayEdit(player, BlockPos.containing(wire.endPosition())))
+                return;
+            if(index1 < 0 || index1 >= wire.segments.size() || index2 < 0 || index2 >= wire.segments.size())
+                return;
+            if(point1 < 0 || point1 > wire.segments.get(index1).gridLength
+                    || point2 < 0 || point2 > wire.segments.get(index2).gridLength)
+                return;
             int wireCount = wire.getWireCount();
             int gridLength2 = 0;
             var secondSegments = new ArrayList<BlockWireEntity.Point>();

@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,6 +16,7 @@
  */
 package org.patryk3211.powergrid.network.packets;
 
+import org.patryk3211.powergrid.network.PacketChecks;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.core.BlockPos;
@@ -50,7 +52,7 @@ public class ChangeScreenC2SPacket implements SimplePacket {
         var ctx = context.get();
         ctx.queue(() -> {
             var player = ctx.getPlayer();
-            if(player == null)
+            if(player == null || player.isSpectator() || !PacketChecks.canInteract(player, blockPos))
                 return;
             var genericBe = player.level().getBlockEntity(blockPos);
             if(!(genericBe instanceof SmartBlockEntity) || !(genericBe instanceof IMultiScreenHandlerFactory))

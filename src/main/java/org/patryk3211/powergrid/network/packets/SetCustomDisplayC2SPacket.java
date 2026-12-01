@@ -15,6 +15,7 @@
  */
 package org.patryk3211.powergrid.network.packets;
 
+import org.patryk3211.powergrid.network.PacketChecks;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import dev.architectury.networking.NetworkManager;
@@ -78,6 +79,8 @@ public class SetCustomDisplayC2SPacket implements SimplePacket {
         var ctx = context.get();
         ctx.queue(() -> {
             var player = ctx.getPlayer();
+            if(!PacketChecks.canEdit(player, pos))
+                return;
             var level = player.level();
             var behaviour = BlockEntityBehaviour.get(level, pos, CustomDisplayBehaviour.TYPE);
             if(behaviour == null)

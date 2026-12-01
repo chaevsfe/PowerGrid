@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,6 +16,7 @@
  */
 package org.patryk3211.powergrid.network.packets;
 
+import org.patryk3211.powergrid.network.PacketChecks;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -54,6 +56,8 @@ public class SaveCardC2SPacket implements SimplePacket {
         var ctx = context.get();
         ctx.queue(() -> {
             var player = ctx.getPlayer();
+            if(!PacketChecks.mayEditHeldItem(player))
+                return;
             var stack = player.getMainHandItem();
             if(!(stack.getItem() instanceof PunchCardItem))
                 return;

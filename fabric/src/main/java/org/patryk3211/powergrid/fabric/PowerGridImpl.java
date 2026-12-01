@@ -47,7 +47,10 @@ import org.patryk3211.powergrid.collections.ModdedCommands;
 import org.patryk3211.powergrid.collections.ModdedItems;
 import org.patryk3211.powergrid.collections.fabric.ModdedSoundEventsImpl;
 import org.patryk3211.powergrid.commands.PerformanceCommand;
+import org.patryk3211.powergrid.collections.ModdedBlockEntities;
 import org.patryk3211.powergrid.electricity.GlobalElectricNetworks;
+import org.patryk3211.powergrid.electricity.febridge.FEInverterBlockEntity;
+import org.patryk3211.powergrid.electricity.febridge.fabric.FEInverterBlockEntityImpl;
 import org.patryk3211.powergrid.electricity.solarpanel.registry.SolarBiomeEntry;
 import org.patryk3211.powergrid.electricity.solarpanel.registry.SolarBiomeRegistry;
 import org.patryk3211.powergrid.electricity.wire.BaseWireEntity;
@@ -58,6 +61,7 @@ import org.patryk3211.powergrid.kinetics.punchcard.PunchCardReaderBlockEntity;
 import org.patryk3211.powergrid.kinetics.punchcard.fabric.PunchCardMenuImpl;
 import org.patryk3211.powergrid.kinetics.punchcard.fabric.PunchCardReaderBlockEntityImpl;
 import org.patryk3211.powergrid.utility.proxy.SubstituteBlockEntityProvider;
+import team.reborn.energy.api.EnergyStorage;
 
 public class PowerGridImpl implements ModInitializer {
     public void onInitialize() {
@@ -81,8 +85,12 @@ public class PowerGridImpl implements ModInitializer {
                 SingletonArgumentInfo.contextFree(PerformanceCommand.PerformanceCounterArgument::new));
 
         SubstituteBlockEntityProvider.INSTANCE.register(PunchCardReaderBlockEntity.class, PunchCardReaderBlockEntityImpl::new);
+        SubstituteBlockEntityProvider.INSTANCE.register(FEInverterBlockEntity.class, FEInverterBlockEntityImpl::new);
         PunchCardMenu.CONSTRUCTORS = PunchCardMenuImpl.constructors();
         PowerGrid.init();
+
+        EnergyStorage.SIDED.registerForBlockEntity((be, side) -> be instanceof FEInverterBlockEntityImpl inverter ? inverter.getEnergyStorage(side) : null,
+                ModdedBlockEntities.FE_INVERTER.get());
 
         ModdedSoundEventsImpl.register();
         PowerGrid.REGISTRATE.addLang("itemGroup", PowerGrid.asResource("main"), "Power Grid");

@@ -336,11 +336,13 @@ public class ElectricalNetwork implements IStamped {
     public void updateConductance(AbstractElectricWire wire, double change) {
         if(dirty || Math.abs(change) < G_MIN * 0.1)
             return;
+        if(wire.node1 == null && wire.node2 == null)
+            return;
         if(leafNodes.containsKey(wire.node1) || leafNodes.containsKey(wire.node2))
             return;
-        if(!hasNode(wire.node1) || !hasNode(wire.node2))
+        if((wire.node1 != null && !hasNode(wire.node1)) || (wire.node2 != null && !hasNode(wire.node2)))
             return;
-        if(wire.node1.getIndex() == -1 || wire.node2.getIndex() == -1) {
+        if((wire.node1 != null && wire.node1.getIndex() == -1) || (wire.node2 != null && wire.node2.getIndex() == -1)) {
             PowerGrid.LOGGER.error("Node index negative even though it shouldn't be?", new Throwable());
             return;
         }

@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,26 +26,40 @@ import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry
 import net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributeHandler;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
+import org.patryk3211.powergrid.PowerGrid;
+import org.patryk3211.powergrid.collections.ModdedDamageTypes;
 
 import static org.patryk3211.powergrid.PowerGrid.REGISTRATE;
 
 public class ModdedFluidsImpl {
     public static final FluidEntry<SimpleFlowableFluid.Flowing> ACID =
-            REGISTRATE.fluid("acid", new ResourceLocation("block/water_still"), new ResourceLocation("block/water_flowing"))
+            REGISTRATE.fluid("acid", PowerGrid.asResource("block/acid_still"), PowerGrid.asResource("block/acid_flow"))
+                    .lang("Blazing Acid")
                     .renderType(() -> RenderType::translucent)
-                    .tag(FluidTags.WATER)
+                    .tag(TagKey.create(Registries.FLUID, PowerGrid.asResource("acid")))
                     .source(SimpleFlowableFluid.Source::new)
                     .fluidAttributes(() -> new FluidVariantAttributeHandler() { })
-                    .onRegisterAfter(Registries.FLUID, flowing -> EnvExecutor.runInEnv(Env.CLIENT, () -> () -> registerSimpleFluidRenderer(flowing, 0xFFFFEE80)))
+                    .block1(AcidBlock::new)
+                        .build()
+                    .bucket()
+                        .lang("Blazing Acid Bucket")
+                        .build()
+                    .onRegisterAfter(Registries.FLUID, flowing -> EnvExecutor.runInEnv(Env.CLIENT, () -> () -> registerFluidRenderer(flowing)))
                     .register();
 
     @Environment(EnvType.CLIENT)
-    private static void registerSimpleFluidRenderer(SimpleFlowableFluid.Flowing fluid, int tint) {
-        var handler = SimpleFluidRenderHandler.coloredWater(tint);
+    private static void registerFluidRenderer(SimpleFlowableFluid.Flowing fluid) {
+        var handler = new SimpleFluidRenderHandler(PowerGrid.asResource("block/acid_still"), PowerGrid.asResource("block/acid_flow"));
         FluidRenderHandlerRegistry.INSTANCE.register(fluid.getSource(), fluid.getFlowing(), handler);
     }
 
@@ -58,5 +73,20 @@ public class ModdedFluidsImpl {
 
     public static void platformInit() {
 
+    }
+
+    public static class AcidBlock extends LiquidBlock {
+        public AcidBlock(FlowingFluid fluid, Properties properties) {
+            super(fluid, properties);
+        }
+
+        @Override
+        public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+            super.entityInside(state, level, pos, entity);
+            if(level.isClientSide || !(entity instanceof LivingEntity living))
+                return;
+            if(level.random.nextInt(15) >= 10)
+                living.hurt(ModdedDamageTypes.ACID.simpleDamageSource(level), 2);
+        }
     }
 }

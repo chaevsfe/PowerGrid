@@ -456,7 +456,8 @@ public class GraphedElectricalNetwork extends ElectricalNetwork {
     @Override
     public void prepare(int multiTicks) {
         preparing = true;
-        if(ModdedConfigs.server().electricity.solver.seriesWireOptimization.get()) {
+        var config = ModdedConfigs.server();
+        if(config != null && config.electricity.solver.seriesWireOptimization.get()) {
             var cleanNodes = new HashSet<IElectricNode>();
             var changed = true;
             while(changed) {

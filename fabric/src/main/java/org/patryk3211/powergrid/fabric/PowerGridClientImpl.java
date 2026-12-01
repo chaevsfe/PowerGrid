@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,6 +16,9 @@
  */
 package org.patryk3211.powergrid.fabric;
 
+import io.github.fabricators_of_create.porting_lib.event.client.RenderHandCallback;
+import org.patryk3211.powergrid.equipment.drill.DrillItemRenderer;
+import org.patryk3211.powergrid.equipment.saw.SawItemRenderer;
 import io.github.fabricators_of_create.porting_lib.event.client.ClientWorldEvents;
 import io.github.fabricators_of_create.porting_lib.event.client.ParticleManagerRegistrationCallback;
 import net.createmod.catnip.render.DefaultSuperRenderTypeBuffer;
@@ -55,8 +59,22 @@ public class PowerGridClientImpl implements ClientModInitializer, ModelLoadingPl
         ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> EntityDataS2CPacket.clientEntityAdded(entity));
         WorldRenderEvents.BEFORE_ENTITIES.register(this::onLevelRender);
 
+        RenderHandCallback.EVENT.register(PowerGridClientImpl::renderPlayerHand);
+
         // Register platform events
         ClientWorldEvents.UNLOAD.register(ClientElectricNetwork::unloadWorld);
+    }
+
+    private static void renderPlayerHand(RenderHandCallback.RenderHandEvent event) {
+        if(event.isCanceled())
+            return;
+        if(DrillItemRenderer.renderPlayerHand(event.getItemStack(), event.getHand(), event.getPoseStack(), event.getMultiBufferSource(),
+                event.getPackedLight(), event.getPartialTicks(), event.getSwingProgress(), event.getEquipProgress())) {
+            event.setCanceled(true);
+        } else if(SawItemRenderer.renderPlayerHand(event.getItemStack(), event.getHand(), event.getPoseStack(), event.getMultiBufferSource(),
+                event.getPackedLight(), event.getPartialTicks(), event.getSwingProgress(), event.getEquipProgress())) {
+            event.setCanceled(true);
+        }
     }
 
     private void onLevelRender(WorldRenderContext context) {

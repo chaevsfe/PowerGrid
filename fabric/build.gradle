@@ -15,6 +15,8 @@
  */
 architectury.fabric()
 
+version = "${project.mod_version}+fabric-mc${project.minecraft_version}"
+
 configurations {
     developmentFabric.extendsFrom common
 }
@@ -70,5 +72,31 @@ sourceSets.main {
     resources {
         srcDir("src/main/generated")
         exclude("**/.cache/**")
+    }
+}
+
+def containmentPrefixes = ["org/patryk3211/powergrid/", "architectury_inject_PowerGrid_"]
+def nestedJars = ["META-INF/jars/ejml-core-0.44.0.jar", "META-INF/jars/ejml-ddense-0.44.0.jar",
+                  "META-INF/jars/ejml-dsparse-0.44.0.jar", "META-INF/jars/ejml-simple-0.44.0.jar",
+                  "META-INF/jars/energy-3.0.0.jar"]
+
+["remapJar", "remapSourcesJar"].each { taskName ->
+    tasks.named(taskName, AbstractArchiveTask) { archive ->
+        doLast {
+            def file = archive.archiveFile.get().asFile
+            def leaks = []
+            new java.util.zip.ZipFile(file).withCloseable { zip ->
+                zip.entries().each { entry ->
+                    def name = entry.name
+                    if((name.endsWith(".class") || name.endsWith(".java")) && !containmentPrefixes.any { name.startsWith(it) })
+                        leaks << name
+                    if(name.startsWith("META-INF/jars/") && !entry.isDirectory() && !nestedJars.contains(name))
+                        leaks << name
+                }
+            }
+            if(!leaks.isEmpty())
+                throw new GradleException("checkJarContainment: ${file.name} carries foreign entries: ${leaks.join(', ')}")
+            logger.lifecycle("checkJarContainment: ${file.name} clean")
+        }
     }
 }

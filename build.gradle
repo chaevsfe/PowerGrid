@@ -3,7 +3,7 @@ import org.gradle.nativeplatform.platform.internal.DefaultNativePlatform
 plugins {
 	id 'maven-publish'
 	id 'architectury-plugin' version '3.4-SNAPSHOT'
-	id 'dev.architectury.loom' version '1.13+' apply false
+	id 'dev.architectury.loom' version '1.13.469' apply false
 	id "com.github.johnrengelman.shadow" version "7.1.2"
 	id 'me.modmuss50.mod-publish-plugin' version '1.0.0' apply false
 }
@@ -24,6 +24,11 @@ allprojects {
 
 	tasks.withType(JavaCompile).configureEach {
 		it.options.release = 17
+	}
+
+	tasks.withType(AbstractArchiveTask).configureEach {
+		preserveFileTimestamps = false
+		reproducibleFileOrder = true
 	}
 
 	repositories {
@@ -164,7 +169,7 @@ subprojects {
 
 	tasks.processResources {
 		var properties = [
-				version              : project.mod_version,
+				version              : project.name == 'fabric' ? "${project.mod_version}+fabric-mc${project.minecraft_version}" : project.mod_version,
 				architectury_version : project.architectury_api_version,
 				create_forge_version : project.create_forge_range,
 				create_fabric_version: project.create_fabric_version,
@@ -201,11 +206,11 @@ subprojects {
 	tasks.jar {
 		inputs.property "archivesName", project.base.archivesName
 
-		from("LICENSE") {
+		from(rootProject.file("LICENSE")) {
 			rename { "${it}_${inputs.properties.archivesName}" }
 		}
 
-		from("NOTICE") {
+		from(rootProject.file("NOTICE")) {
 			rename { "${it}_${inputs.properties.archivesName}" }
 		}
 
@@ -228,12 +233,24 @@ subprojects {
 	tasks.named("shadowJar") {
 		configurations = [ project.configurations.shadowCommon ]
 		archiveClassifier = "dev-shadow"
+		from(rootProject.file("LICENSE")) {
+			rename { "${it}_${project.archives_base_name}" }
+		}
+		from(rootProject.file("NOTICE")) {
+			rename { "${it}_${project.archives_base_name}" }
+		}
 	}
 
 	tasks.named("sourcesJar") {
 		def commonSources = rootProject.sourcesJar
 		dependsOn commonSources
 		from commonSources.archiveFile.map { zipTree(it) }
+		from(rootProject.file("LICENSE")) {
+			rename { "${it}_${project.archives_base_name}" }
+		}
+		from(rootProject.file("NOTICE")) {
+			rename { "${it}_${project.archives_base_name}" }
+		}
 	}
 
 	var isFabric = project.name == 'fabric';

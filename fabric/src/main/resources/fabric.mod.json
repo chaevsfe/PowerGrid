@@ -8,7 +8,8 @@
 		"patryk3211",
 		"Da-Negy",
 		"rvndm",
-		"casvara"
+		"casvara",
+		"chaevsfe"
 	],
 	"contact": {
 		"sources": "https://github.com/patryk3211/PowerGrid"
@@ -40,7 +41,8 @@
 		"minecraft": "~1.20.1",
 		"java": ">=17",
 		"fabric-api": "*",
-		"create": "${create_fabric_version}"
+		"create": ">=6.0.8",
+		"architectury": ">=${architectury_version}"
 	},
 	"custom": {
 		"loom:injected_interfaces": {

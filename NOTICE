@@ -11,3 +11,22 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
+This distribution is a modification by chaevsfe of Create: Power Grid: the Fabric module of
+upstream's Minecraft 1.20.1 tree, completed for Create Fabric 6.0.8; upstream:
+https://github.com/patryk3211/PowerGrid
+
+Portions of org.patryk3211.powergrid.electricity.battery.CustomConnectivityHandler,
+org.patryk3211.powergrid.utility.sound.SoundScapes and
+org.patryk3211.powergrid.electricity.electromagnet.MagnetizingBehaviour are derived from
+Create (https://github.com/Creators-of-Create/Create, MIT licence; Copyright (c) The Create
+Team / The Creators of Create).
+
+This distribution bundles the following third-party libraries as nested jars, as upstream does:
+
+  Efficient Java Matrix Library (EJML) 0.44.0 - Copyright Peter Abeles and contributors,
+    licensed under the Apache License, Version 2.0 (http://ejml.org/,
+    https://github.com/lessthanoptimal/ejml). The Apache licence text accompanies this file
+    as LICENSE.
+  Team Reborn Energy 3.0.0 - Copyright (c) 2022 Team Reborn, MIT licence; the licence text
+    accompanies the library at META-INF/jars/energy-3.0.0.jar.

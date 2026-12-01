@@ -14,16 +14,12 @@ public class SolarBiomeRegistry {
         if (pos == null) return null;
         var test = level.registryAccess()
                 .registryOrThrow(KEY);
-        SolarBiomeEntry result = null;
-        for (var i = 0; i < test.size(); ++i) {
-            var holder = test.getHolder(i);
-            if (holder.isPresent()){
-                var biomeEntry = holder.get().value();
-                var biomeName = level.getBiome(pos).unwrap().map((resourceKey) ->
-                        resourceKey.location().toString(), (biome) -> "[unregistered " + biome + "]");
-                result = biomeEntry.biome().equals(biomeName) ? biomeEntry : null;
-            }
+        var biomeName = level.getBiome(pos).unwrap().map((resourceKey) ->
+                resourceKey.location().toString(), (biome) -> "[unregistered " + biome + "]");
+        for (var biomeEntry : test) {
+            if (biomeEntry.biome().equals(biomeName))
+                return biomeEntry;
         }
-        return result;
+        return null;
     }
 }

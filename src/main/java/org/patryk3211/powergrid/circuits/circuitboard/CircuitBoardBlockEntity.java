@@ -557,7 +557,7 @@ public class CircuitBoardBlockEntity extends ElectricBlockEntity implements IEle
             componentCache.get(ofClass).stream() : schematic.components().stream();
         for (var iter = searcher.iterator(); iter.hasNext();) {
             PlacedComponent placed = iter.next();
-            if (placed.x != x && placed.y != y) continue;
+            if (placed.x != x || placed.y != y) continue;
             if (!ofClass.isInstance(placed.component)) continue;
             return placed;
         }

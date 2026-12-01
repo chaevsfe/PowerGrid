@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -851,10 +852,19 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
 
     protected void readNbt(CompoundTag nbt) {
         var partList = nbt.getList("Parts", Tag.TAG_COMPOUND);
+        int failed = 0;
         for(var entryGeneric : partList) {
             var partEntry = (CompoundTag) entryGeneric;
-            TransmissionLinePart.uniquePart(partEntry, this);
+            try {
+                if(TransmissionLinePart.uniquePart(partEntry, this) == null)
+                    ++failed;
+            } catch(Exception e) {
+                ++failed;
+                PowerGrid.LOGGER.error("Skipping an unreadable transmission line part: {}", partEntry, e);
+            }
         }
+        if(failed > 0)
+            PowerGrid.LOGGER.error("Skipped {} unreadable transmission line parts for {}", failed, world.dimension().location());
     }
 
     public void nodeHolderUnloaded(@NotNull OwnedFloatingNode ownedNode) {

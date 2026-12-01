@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -60,7 +61,12 @@ public class TransmissionLinePart extends ElectricWire {
         global.registerPart(persistentOwnerId, this);
     }
 
+    @Nullable
     public static TransmissionLinePart uniquePart(CompoundTag tag, WorldNetworks global) {
+        if(!tag.hasUUID("Owner")) {
+            PowerGrid.LOGGER.error("Skipping a transmission line part with no owner id");
+            return null;
+        }
         WorldNetworks.PartId ownerId;
         if(tag.contains("ComplexOwner")) {
             ownerId = new WorldNetworks.ComplexId(tag.getUUID("Owner"), tag.getInt("ComplexOwner"));
@@ -70,6 +76,10 @@ public class TransmissionLinePart extends ElectricWire {
         var resistance = tag.getDouble("Resistance");
         var endpoint1 = WireEndpointType.deserialize(tag.getCompound("Node1"));
         var endpoint2 = WireEndpointType.deserialize(tag.getCompound("Node2"));
+        if(endpoint1 == null || endpoint2 == null) {
+            PowerGrid.LOGGER.error("Skipping transmission line part {} with an unreadable endpoint", tag.getUUID("Owner"));
+            return null;
+        }
         var lastKnownChunk = new ChunkPos(tag.getInt("X"), tag.getInt("Z"));
         var part = global.getPart(ownerId);
         if(part == null)

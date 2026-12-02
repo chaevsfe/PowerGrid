@@ -35,6 +35,9 @@
 		],
 		"rei_client": [
 			"org.patryk3211.powergrid.compat.rei.PowerGridREI"
+		],
+		"jei_mod_plugin": [
+			"org.patryk3211.powergrid.compat.jei.PowerGridJEI"
 		]
 	},
 	"mixins": [

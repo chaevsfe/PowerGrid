@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -298,6 +299,8 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
                         be.coilWire = null;
                     }
                 }
+                if(level.isClientSide)
+                    be.mainBE = this;
                 if(!level.isClientSide || isVirtual()) {
                     // Check for parallel windings and housings
                     checkParallelPosition(pos1, Direction.get(Direction.AxisDirection.POSITIVE, parallelCheckAxis), false);

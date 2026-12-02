@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -117,7 +118,7 @@ public class PunchCardReaderBlockEntityImpl extends PunchCardReaderBlockEntity i
         @Override
         public long insert(ItemVariant resource, long maxAmount, TransactionContext transaction) {
             if(resource.getItem() instanceof PunchCardItem && inventory.empty()) {
-                var inserted = inventory.insert(resource, maxAmount, transaction);
+                var inserted = inventory.insert(resource, Math.min(maxAmount, 1), transaction);
                 if(inserted == 1) {
                     TransactionCallback.onSuccess(transaction, () -> {
                         prevAngle = angle = top ? 0 : 16;

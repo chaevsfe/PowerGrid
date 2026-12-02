@@ -75,7 +75,11 @@ sourceSets.main {
     }
 }
 
-def containmentPrefixes = ["org/patryk3211/powergrid/", "architectury_inject_PowerGrid_"]
+tasks.named("shadowJar") {
+    exclude("architectury_inject_*", "architectury_inject_*/**")
+}
+
+def containmentPrefixes = ["org/patryk3211/powergrid/"]
 def nestedJars = ["META-INF/jars/ejml-core-0.44.0.jar", "META-INF/jars/ejml-ddense-0.44.0.jar",
                   "META-INF/jars/ejml-dsparse-0.44.0.jar", "META-INF/jars/ejml-simple-0.44.0.jar",
                   "META-INF/jars/energy-3.0.0.jar"]

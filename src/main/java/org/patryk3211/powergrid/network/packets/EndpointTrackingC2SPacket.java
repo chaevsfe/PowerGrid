@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,10 +18,13 @@ package org.patryk3211.powergrid.network.packets;
 
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.LevelAccessor;
 import org.patryk3211.powergrid.electricity.GlobalElectricNetworks;
 import org.patryk3211.powergrid.electricity.sim.node.OwnedFloatingNode;
+import org.patryk3211.powergrid.electricity.wire.BlockWireEndpoint;
+import org.patryk3211.powergrid.electricity.wire.CircuitBoardEndpoint;
 import org.patryk3211.powergrid.electricity.wire.IWireEndpoint;
 import org.patryk3211.powergrid.electricity.wire.WireEndpointType;
 import org.patryk3211.powergrid.network.SimplePacket;
@@ -57,12 +61,26 @@ public class EndpointTrackingC2SPacket implements SimplePacket {
         var ctx = context.get();
         ctx.queue(() -> {
             var sender = ctx.getPlayer();
-            if(!(sender instanceof ServerPlayer))
+            if(!(sender instanceof ServerPlayer player) || endpoint == null)
                 return;
-            var level = sender.level();
+            var level = (ServerLevel) player.level();
+            if(!end && !withinTrackingRange(player, level))
+                return;
             var global = GlobalElectricNetworks.getWorldNetworks((LevelAccessor) level);
             if(global != null)
-                global.tracking((ServerPlayer) sender, endpoint, end);
+                global.tracking(player, endpoint, end);
         });
+    }
+
+    private boolean withinTrackingRange(ServerPlayer player, ServerLevel level) {
+        if(endpoint instanceof BlockWireEndpoint bwe && !level.isLoaded(bwe.getPos()))
+            return false;
+        if(endpoint instanceof CircuitBoardEndpoint cbe && !level.isLoaded(cbe.getPos()))
+            return false;
+        var pos = endpoint.getExactPosition(level);
+        if(pos == null)
+            return false;
+        var range = (level.getServer().getPlayerList().getViewDistance() + 1) * 16.0;
+        return player.distanceToSqr(pos) <= range * range;
     }
 }

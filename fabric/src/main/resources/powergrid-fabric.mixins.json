@@ -8,7 +8,8 @@
     "BasinRecipeMixin",
     "PlayerDrillMixin",
     "ChunkMapMixin",
-    "AllTriggersAccessor"
+    "AllTriggersAccessor",
+    "ServerPlayerGameModeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

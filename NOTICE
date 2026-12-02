@@ -27,6 +27,6 @@ This distribution bundles the following third-party libraries as nested jars, as
   Efficient Java Matrix Library (EJML) 0.44.0 - Copyright Peter Abeles and contributors,
     licensed under the Apache License, Version 2.0 (http://ejml.org/,
     https://github.com/lessthanoptimal/ejml). The Apache licence text accompanies this file
-    as LICENSE.
+    as LICENSE (LICENSE_powergrid inside the jars).
   Team Reborn Energy 3.0.0 - Copyright (c) 2022 Team Reborn, MIT licence; the licence text
     accompanies the library at META-INF/jars/energy-3.0.0.jar.

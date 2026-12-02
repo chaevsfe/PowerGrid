@@ -26,18 +26,16 @@ public class ElectromagnetBlockEntityImpl {
     public static int tryTransferPower(ItemStack item, int power, boolean simulate) {
         if(item.isEmpty() || power <= 0)
             return 0;
+        var held = new ItemStack[] { item.copy() };
         var slot = new SingleStackStorage() {
             @Override
             protected ItemStack getStack() {
-                return item;
+                return held[0];
             }
 
             @Override
             protected void setStack(ItemStack stack) {
-                if(stack.getItem() != item.getItem())
-                    return;
-                item.setTag(stack.getTag());
-                item.setCount(stack.getCount());
+                held[0] = stack;
             }
         };
         var context = ContainerItemContext.ofSingleSlot(slot);
@@ -51,8 +49,14 @@ public class ElectromagnetBlockEntityImpl {
                 moved = itemEnergy.insert(toTransfer, transaction);
                 toTransfer -= moved;
             } while(!simulate && moved != 0 && toTransfer > 0);
-            if(!simulate)
+            if(!simulate) {
                 transaction.commit();
+                var result = held[0];
+                if(result.is(item.getItem())) {
+                    item.setTag(result.getTag());
+                    item.setCount(result.getCount());
+                }
+            }
             return (int) (power - toTransfer);
         }
     }

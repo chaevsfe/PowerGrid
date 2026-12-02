@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -127,13 +128,13 @@ public class PunchCardReaderBlock extends ElectricKineticBlock implements IBE<Pu
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
-        super.onRemove(state, level, pos, newState, moving);
         if(!state.is(newState.getBlock())) {
             var be = getBlockEntity(level, pos);
             if(be != null) {
                 be.dropItems();
             }
         }
+        super.onRemove(state, level, pos, newState, moving);
     }
 
     @Override

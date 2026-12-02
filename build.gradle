@@ -239,6 +239,9 @@ subprojects {
 		from(rootProject.file("NOTICE")) {
 			rename { "${it}_${project.archives_base_name}" }
 		}
+		from(rootProject.file("licenses")) {
+			into("licenses")
+		}
 	}
 
 	tasks.named("sourcesJar") {
@@ -250,6 +253,9 @@ subprojects {
 		}
 		from(rootProject.file("NOTICE")) {
 			rename { "${it}_${project.archives_base_name}" }
+		}
+		from(rootProject.file("licenses")) {
+			into("licenses")
 		}
 	}
 

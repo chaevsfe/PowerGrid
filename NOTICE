@@ -20,7 +20,7 @@ Portions of org.patryk3211.powergrid.electricity.battery.CustomConnectivityHandl
 org.patryk3211.powergrid.utility.sound.SoundScapes and
 org.patryk3211.powergrid.electricity.electromagnet.MagnetizingBehaviour are derived from
 Create (https://github.com/Creators-of-Create/Create, MIT licence; Copyright (c) The Create
-Team / The Creators of Create).
+Team / The Creators of Create). The full licence text is included as licenses/Create-LICENSE.
 
 This distribution bundles the following third-party libraries as nested jars, as upstream does:
 

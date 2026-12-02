@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "powergrid:crafting//mv_switch"
+        "recipe": "powergrid:crafting/mv_switch"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "powergrid:crafting//mv_switch"
+      "powergrid:crafting/mv_switch"
     ]
   },
   "sends_telemetry_event": false

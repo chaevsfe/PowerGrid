@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "powergrid:crafting//relay_dpdt"
+        "recipe": "powergrid:crafting/relay_dpdt"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "powergrid:crafting//relay_dpdt"
+      "powergrid:crafting/relay_dpdt"
     ]
   },
   "sends_telemetry_event": false

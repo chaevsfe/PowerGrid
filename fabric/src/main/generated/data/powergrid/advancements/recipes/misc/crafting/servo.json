@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "powergrid:crafting//servo"
+        "recipe": "powergrid:crafting/servo"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "powergrid:crafting//servo"
+      "powergrid:crafting/servo"
     ]
   },
   "sends_telemetry_event": false

@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "powergrid:crafting//heating_coil"
+        "recipe": "powergrid:crafting/heating_coil"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "powergrid:crafting//heating_coil"
+      "powergrid:crafting/heating_coil"
     ]
   },
   "sends_telemetry_event": false

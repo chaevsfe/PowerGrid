@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "powergrid:crafting//current_gauge_from_conversion"
+        "recipe": "powergrid:crafting/current_gauge_from_conversion"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "powergrid:crafting//current_gauge_from_conversion"
+      "powergrid:crafting/current_gauge_from_conversion"
     ]
   },
   "sends_telemetry_event": false

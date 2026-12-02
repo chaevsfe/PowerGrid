@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "powergrid:crafting//electromagnet"
+        "recipe": "powergrid:crafting/electromagnet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "powergrid:crafting//electromagnet"
+      "powergrid:crafting/electromagnet"
     ]
   },
   "sends_telemetry_event": false

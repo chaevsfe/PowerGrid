@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "powergrid:crafting//fe_inverter"
+        "recipe": "powergrid:crafting/fe_inverter"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "powergrid:crafting//fe_inverter"
+      "powergrid:crafting/fe_inverter"
     ]
   },
   "sends_telemetry_event": false

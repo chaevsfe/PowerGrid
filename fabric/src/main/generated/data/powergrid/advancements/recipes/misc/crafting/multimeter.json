@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "powergrid:crafting//multimeter"
+        "recipe": "powergrid:crafting/multimeter"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "powergrid:crafting//multimeter"
+      "powergrid:crafting/multimeter"
     ]
   },
   "sends_telemetry_event": false

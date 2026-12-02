@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "powergrid:crafting//thermometer"
+        "recipe": "powergrid:crafting/thermometer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "powergrid:crafting//thermometer"
+      "powergrid:crafting/thermometer"
     ]
   },
   "sends_telemetry_event": false

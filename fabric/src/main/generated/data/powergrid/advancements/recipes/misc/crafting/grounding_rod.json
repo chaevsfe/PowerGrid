@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "powergrid:crafting//grounding_rod"
+        "recipe": "powergrid:crafting/grounding_rod"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "powergrid:crafting//grounding_rod"
+      "powergrid:crafting/grounding_rod"
     ]
   },
   "sends_telemetry_event": false

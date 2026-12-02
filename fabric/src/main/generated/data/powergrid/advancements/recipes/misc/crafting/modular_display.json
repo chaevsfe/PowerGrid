@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "powergrid:crafting//modular_display"
+        "recipe": "powergrid:crafting/modular_display"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "powergrid:crafting//modular_display"
+      "powergrid:crafting/modular_display"
     ]
   },
   "sends_telemetry_event": false

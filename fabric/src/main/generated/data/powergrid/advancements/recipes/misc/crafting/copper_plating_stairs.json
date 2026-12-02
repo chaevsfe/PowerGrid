@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "powergrid:crafting//copper_plating_stairs"
+        "recipe": "powergrid:crafting/copper_plating_stairs"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "powergrid:crafting//copper_plating_stairs"
+      "powergrid:crafting/copper_plating_stairs"
     ]
   },
   "sends_telemetry_event": false

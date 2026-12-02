@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "powergrid:crafting//electric_pump"
+        "recipe": "powergrid:crafting/electric_pump"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "powergrid:crafting//electric_pump"
+      "powergrid:crafting/electric_pump"
     ]
   },
   "sends_telemetry_event": false

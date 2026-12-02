@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "powergrid:crafting//fuse_holder"
+        "recipe": "powergrid:crafting/fuse_holder"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "powergrid:crafting//fuse_holder"
+      "powergrid:crafting/fuse_holder"
     ]
   },
   "sends_telemetry_event": false

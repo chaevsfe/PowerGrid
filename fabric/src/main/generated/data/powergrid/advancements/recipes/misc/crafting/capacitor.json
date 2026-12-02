@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "powergrid:crafting//capacitor"
+        "recipe": "powergrid:crafting/capacitor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "powergrid:crafting//capacitor"
+      "powergrid:crafting/capacitor"
     ]
   },
   "sends_telemetry_event": false

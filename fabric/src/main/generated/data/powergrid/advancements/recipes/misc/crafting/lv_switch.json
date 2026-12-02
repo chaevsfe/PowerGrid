@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "powergrid:crafting//lv_switch"
+        "recipe": "powergrid:crafting/lv_switch"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "powergrid:crafting//lv_switch"
+      "powergrid:crafting/lv_switch"
     ]
   },
   "sends_telemetry_event": false

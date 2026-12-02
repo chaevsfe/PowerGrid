@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "powergrid:crafting//power_gauge"
+        "recipe": "powergrid:crafting/power_gauge"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "powergrid:crafting//power_gauge"
+      "powergrid:crafting/power_gauge"
     ]
   },
   "sends_telemetry_event": false

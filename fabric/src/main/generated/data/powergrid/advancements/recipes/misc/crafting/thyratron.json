@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "powergrid:crafting//thyratron"
+        "recipe": "powergrid:crafting/thyratron"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "powergrid:crafting//thyratron"
+      "powergrid:crafting/thyratron"
     ]
   },
   "sends_telemetry_event": false

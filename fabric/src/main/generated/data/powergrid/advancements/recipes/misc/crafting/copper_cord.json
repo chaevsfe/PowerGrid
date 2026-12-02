@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "powergrid:crafting//copper_cord"
+        "recipe": "powergrid:crafting/copper_cord"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "powergrid:crafting//copper_cord"
+      "powergrid:crafting/copper_cord"
     ]
   },
   "sends_telemetry_event": false

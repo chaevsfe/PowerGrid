@@ -11,8 +11,14 @@
 		"casvara",
 		"chaevsfe"
 	],
+	"contributors": [
+		"chaevsfe"
+	],
 	"contact": {
-		"sources": "https://github.com/patryk3211/PowerGrid"
+		"homepage": "https://www.curseforge.com/minecraft/mc-mods/create-fly-power-grid",
+		"sources": "https://github.com/chaevsfe/PowerGrid",
+		"issues": "https://github.com/chaevsfe/PowerGrid/issues",
+		"upstream": "https://modrinth.com/mod/power-grid"
 	},
 	"license": "Apache-2.0",
 	"icon": "assets/powergrid/icon.png",

@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -37,6 +38,7 @@ public class NativeMNA implements IMNA {
     private static final int JACOBIAN_COMMAND_SIZE = Integer.BYTES * 2 + Double.BYTES;
     private static final int RHS_COMMAND_SIZE = Integer.BYTES + Double.BYTES;
     private static boolean supported = false;
+    private static boolean loadAttempted = false;
 
     private static final String MESSAGE_OK = "Native backend loaded successfully";
     private static final String MESSAGE_FAIL = "Native backend failed to load. Accelerated solver will not be available!";
@@ -59,11 +61,15 @@ public class NativeMNA implements IMNA {
     private ByteBuffer stateBuffer;
     private final StateAccess stateAccess = new StateAccess();
 
-    public static boolean isSupported() {
+    public static synchronized boolean isSupported() {
+        if(!loadAttempted) {
+            loadAttempted = true;
+            tryLoad();
+        }
         return supported;
     }
 
-    public static void tryLoad() {
+    private static void tryLoad() {
         try {
             // Try load from path first
             System.loadLibrary("powergridNative" + EXPECTED_VERSION);

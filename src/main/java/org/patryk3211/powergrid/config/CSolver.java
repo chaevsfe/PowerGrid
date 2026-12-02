@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -49,7 +50,7 @@ public class CSolver extends ConfigBase {
 
     public final ConfigInt multiTicks = i(1, 1, "multiTicks", Comments.multiTicks);
 
-    public final ConfigEnum<SolverBackend> solverBackend = e(SolverBackend.NATIVE, "solverBackend", Comments.solverBackend);
+    public final ConfigEnum<SolverBackend> solverBackend = e(SolverBackend.JAVA, "solverBackend", Comments.solverBackend);
 
     @Override
     public String getName() {

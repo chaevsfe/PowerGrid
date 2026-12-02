@@ -53,6 +53,10 @@ public class PowerGridAdvancement {
         ModdedAdvancements.ENTRIES.add(this);
     }
 
+    public SimpleCreateTrigger getBuiltinTrigger() {
+        return builtinTrigger;
+    }
+
     private String titleKey() {
         return LANG + this.id;
     }

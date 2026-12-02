@@ -16,6 +16,10 @@
  */
 package org.patryk3211.powergrid.fabric;
 
+import org.patryk3211.powergrid.mixin.fabric.AllTriggersAccessor;
+import org.patryk3211.powergrid.collections.ModdedAdvancements;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.fabricmc.fabric.api.object.builder.v1.advancement.CriterionRegistry;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.KineticStats;
 import com.simibubi.create.foundation.item.TooltipModifier;
@@ -89,6 +93,8 @@ public class PowerGridImpl implements ModInitializer {
         PunchCardMenu.CONSTRUCTORS = PunchCardMenuImpl.constructors();
         PowerGrid.init();
 
+        registerAdvancementTriggers();
+
         EnergyStorage.SIDED.registerForBlockEntity((be, side) -> be instanceof FEInverterBlockEntityImpl inverter ? inverter.getEnergyStorage(side) : null,
                 ModdedBlockEntities.FE_INVERTER.get());
 
@@ -99,6 +105,18 @@ public class PowerGridImpl implements ModInitializer {
         ServerEntityEvents.ENTITY_UNLOAD.register(BaseWireEntity::entityUnload);
         ServerChunkEvents.CHUNK_LOAD.register(PowerGridImpl::chunkLoad);
         CommandRegistrationEvent.EVENT.register(ModdedCommands::register);
+    }
+
+    private static void registerAdvancementTriggers() {
+        var pending = AllTriggersAccessor.powerGrid$getTriggers();
+        for(var advancement : ModdedAdvancements.ENTRIES) {
+            var trigger = advancement.getBuiltinTrigger();
+            if(trigger == null)
+                continue;
+            pending.remove(trigger);
+            if(CriteriaTriggers.getCriterion(trigger.getId()) == null)
+                CriterionRegistry.register(trigger);
+        }
     }
 
     private static void chunkLoad(ServerLevel level, LevelChunk chunk) {

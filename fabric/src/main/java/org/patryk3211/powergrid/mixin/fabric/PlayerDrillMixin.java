@@ -107,7 +107,7 @@ public abstract class PlayerDrillMixin extends LivingEntity implements PlayerDri
             powerGrid$drillSpeed = maxLevel;
     }
 
-    @Inject(method = "getDestroySpeed", at = @At("RETURN"), cancellable = true, remap = false)
+    @Inject(method = "getDestroySpeed", at = @At("RETURN"), cancellable = true)
     private void powerGrid$adjustDrillDigSpeed(BlockState arg, CallbackInfoReturnable<Float> cir) {
         var stack = getItemBySlot(EquipmentSlot.MAINHAND);
         if(!(stack.getItem() instanceof DrillItem) || !DrillItem.canMine(arg))

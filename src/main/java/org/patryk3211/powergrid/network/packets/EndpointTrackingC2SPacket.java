@@ -26,6 +26,7 @@ import org.patryk3211.powergrid.electricity.wire.BlockWireEndpoint;
 import org.patryk3211.powergrid.electricity.wire.CircuitBoardEndpoint;
 import org.patryk3211.powergrid.electricity.wire.IWireEndpoint;
 import org.patryk3211.powergrid.electricity.wire.WireEndpointType;
+import org.patryk3211.powergrid.electricity.wire.powercord.SplitCordEndpoint;
 import org.patryk3211.powergrid.network.C2SPacket;
 
 public class EndpointTrackingC2SPacket implements C2SPacket {
@@ -66,14 +67,27 @@ public class EndpointTrackingC2SPacket implements C2SPacket {
     }
 
     private boolean withinTrackingRange(ServerPlayer player, ServerLevel level) {
-        if(endpoint instanceof BlockWireEndpoint bwe && !level.isLoaded(bwe.getPos()))
-            return false;
-        if(endpoint instanceof CircuitBoardEndpoint cbe && !level.isLoaded(cbe.getPos()))
+        if(!positionLoaded(endpoint, level))
             return false;
         var pos = endpoint.getExactPosition(level);
         if(pos == null)
             return false;
         var range = (level.getServer().getPlayerList().getViewDistance() + 1) * 16.0;
         return player.distanceToSqr(pos) <= range * range;
+    }
+
+    private static boolean positionLoaded(IWireEndpoint endpoint, ServerLevel level) {
+        if(endpoint == null)
+            return false;
+        if(endpoint instanceof BlockWireEndpoint bwe)
+            return level.isLoaded(bwe.getPos());
+        if(endpoint instanceof CircuitBoardEndpoint cbe)
+            return level.isLoaded(cbe.getPos());
+        if(endpoint instanceof SplitCordEndpoint sce)
+            return positionLoaded(sce.getEndpoint1(), level) && positionLoaded(sce.getEndpoint2(), level);
+        return switch(endpoint.type()) {
+            case JUNCTION, BLOCK_WIRE, IMAGINARY, DEFERRED_JUNCTION, SOCKET, AUTO_CORD -> true;
+            default -> false;
+        };
     }
 }

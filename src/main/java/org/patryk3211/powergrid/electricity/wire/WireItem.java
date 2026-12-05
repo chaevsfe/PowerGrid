@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -227,7 +228,8 @@ public class WireItem extends Item implements IWire {
         for(var point : result.points())
             addedLength += point.length();
 
-        var newItems = (int) Math.ceil(entity1.getTotalLength() + entity2.getTotalLength() + addedLength - entity1.getWireCount() - entity2.getWireCount());
+        var entry = WireRegistry.forItem(world, stack.getItem());
+        var newItems = Math.max(0, (int) Math.ceil((entity1.getTotalLength() + entity2.getTotalLength() + addedLength) * entry.itemsPerMeter() - entity1.getWireCount() - entity2.getWireCount()));
         if(!PlayerUtilities.hasEnoughItems(player, stack, newItems)) {
             if(player != null)
                 player.displayClientMessage(Lang.translate("message.connection_missing_items").style(ChatFormatting.RED).component(), true);
@@ -269,6 +271,7 @@ public class WireItem extends Item implements IWire {
         }
 
         sourceEntity.discard();
+        PlayerUtilities.removeItems(player, stack, newItems);
         return InteractionResultHolder.success(targetEntity);
     }
 

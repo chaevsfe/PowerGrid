@@ -296,6 +296,8 @@ public abstract class TransformerBlockEntity extends ElectricBlockEntity impleme
             primaryCoil = new TransformerCoilParameters();
             secondaryCoil = new TransformerCoilParameters();
         }
+        primaryStray = null;
+        mutualInductance = null;
         coupling = null;
         couplingI1 = null;
         couplingI2 = null;

@@ -29,8 +29,11 @@ public record BoostRecipe(List<ProcessingOutput> results, boolean keepHeldItem, 
     @Override
     public List<ItemStack> assemble(ItemApplicationInput input, RandomSource random) {
         List<ItemStack> output = ItemApplicationRecipe.super.assemble(input, random);
-        for (ItemStack stack : output)
+        for (ItemStack stack : output) {
+            if (stack.is(input.target().getItem()))
+                stack.applyComponents(input.target().getComponentsPatch());
             ItemBoostUtils.setBoosted(stack, true);
+        }
         return output;
     }
 

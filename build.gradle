@@ -2,7 +2,7 @@ import org.gradle.nativeplatform.platform.internal.DefaultNativePlatform
 
 plugins {
 	id 'maven-publish'
-	id 'architectury-plugin' version '3.4-SNAPSHOT'
+	id 'architectury-plugin' version '3.4.164'
 	id 'dev.architectury.loom' version '1.13.469' apply false
 	id "com.github.johnrengelman.shadow" version "7.1.2"
 	id 'me.modmuss50.mod-publish-plugin' version '1.0.0' apply false

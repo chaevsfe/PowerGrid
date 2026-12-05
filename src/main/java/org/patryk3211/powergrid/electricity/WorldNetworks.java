@@ -918,61 +918,79 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
         globalExternalNodes.remove(ownedNode.endpoint);
     }
 
-    private boolean traceTree(IWireEndpoint endpoint, Set<IWireEndpoint> visited) {
+    private TraceFrame enterTrace(IWireEndpoint endpoint, Set<IWireEndpoint> visited, TransmissionLinePart parentPart) {
         if(!visited.add(endpoint))
-            return false;
+            return null;
         Collection<TransmissionLinePart> parts = partNodeMap.get(globalExternalNodes.get(endpoint));
         if(parts == null)
-            return false;
+            return null;
         // Make sure endpoints are always up to date in line parts.
         // TODO: Verify that this doesn't brake a bunch of things
         addAndMigrateNode(endpoint);
-        parts = List.copyOf(parts);
-        boolean continueResolving = false;
-        for(var part : parts) {
+        return new TraceFrame(endpoint, List.copyOf(parts), parentPart);
+    }
+
+    private boolean traceTree(IWireEndpoint endpoint, Set<IWireEndpoint> visited) {
+        var root = enterTrace(endpoint, visited, null);
+        if(root == null)
+            return false;
+        var stack = new ArrayDeque<TraceFrame>();
+        stack.push(root);
+        while(!stack.isEmpty()) {
+            var frame = stack.peek();
+            if(frame.index >= frame.parts.size()) {
+                stack.pop();
+                if(stack.isEmpty())
+                    return frame.continueResolving;
+                if(frame.continueResolving) {
+                    makeTransmissionLine(frame.parentPart);
+                    stack.peek().continueResolving = true;
+                }
+                continue;
+            }
+            var part = frame.parts.get(frame.index++);
             if(part.getLine() != null) {
                 // This branch connects to a valid line, back-trace and resolve all line parts.
-                continueResolving = true;
+                frame.continueResolving = true;
             }
-            if(parts.size() == 1) {
+            if(frame.parts.size() == 1) {
                 if(ModdedConfigs.logsEnabled())
-                    PowerGrid.LOGGER.debug("Found edge line at {}", endpoint);
-                if(part.getEndpoint1().equals(endpoint)) {
+                    PowerGrid.LOGGER.debug("Found edge line at {}", frame.endpoint);
+                if(part.getEndpoint1().equals(frame.endpoint)) {
                     // Check endpoint2
                     if(part.getEndpoint2().isValid(world)) {
                         // Resolve segment
                         makeTransmissionLine(part);
-                        return true;
+                        frame.continueResolving = true;
                     }
-                } else if(part.getEndpoint2().equals(endpoint)) {
+                } else if(part.getEndpoint2().equals(frame.endpoint)) {
                     // Check endpoint1
                     if(part.getEndpoint1().isValid(world)) {
                         // Resolve segment
                         makeTransmissionLine(part);
-                        return true;
+                        frame.continueResolving = true;
                     }
                 } else {
                     PowerGrid.LOGGER.warn("[1] Part was expected to have this endpoint");
                 }
-                break;
+                continue;
             }
             if(ModdedConfigs.logsEnabled())
-                PowerGrid.LOGGER.debug("Continuing line trace through {}", endpoint);
-            if(part.getEndpoint1().equals(endpoint)) {
-                if(traceTree(part.getEndpoint2(), visited)) {
-                    makeTransmissionLine(part);
-                    continueResolving = true;
-                }
-            } else if(part.getEndpoint2().equals(endpoint)) {
-                if(traceTree(part.getEndpoint1(), visited)) {
-                    makeTransmissionLine(part);
-                    continueResolving = true;
-                }
+                PowerGrid.LOGGER.debug("Continuing line trace through {}", frame.endpoint);
+            IWireEndpoint next;
+            if(part.getEndpoint1().equals(frame.endpoint)) {
+                next = part.getEndpoint2();
+            } else if(part.getEndpoint2().equals(frame.endpoint)) {
+                next = part.getEndpoint1();
             } else {
                 PowerGrid.LOGGER.warn("[2] Part was expected to have this endpoint");
+                continue;
             }
+            var child = enterTrace(next, visited, part);
+            if(child != null)
+                stack.push(child);
         }
-        return continueResolving;
+        return false;
     }
 
     private void resolveTree(@NotNull IWireEndpoint endpoint) {
@@ -1268,6 +1286,20 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
                 toCheck.add(connected);
             }
             node.remove();
+        }
+    }
+
+    private static class TraceFrame {
+        public final IWireEndpoint endpoint;
+        public final List<TransmissionLinePart> parts;
+        public final TransmissionLinePart parentPart;
+        public int index = 0;
+        public boolean continueResolving = false;
+
+        public TraceFrame(IWireEndpoint endpoint, List<TransmissionLinePart> parts, TransmissionLinePart parentPart) {
+            this.endpoint = endpoint;
+            this.parts = parts;
+            this.parentPart = parentPart;
         }
     }
 

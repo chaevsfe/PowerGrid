@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,6 +19,8 @@ package org.patryk3211.powergrid.circuits.components.properties;
 import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.Tag;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Locale;
 
 public class FloatProperty extends ComponentProperty<Float> {
     private final float defaultValue;
@@ -46,7 +49,7 @@ public class FloatProperty extends ComponentProperty<Float> {
         char modifierCharacter = str.charAt(str.length() - 1);
         boolean hasModifier = "pnumkM".indexOf(modifierCharacter) != -1; 
         String numericPart = hasModifier ? str.substring(0, str.length() - 1) : str;
-        var value = Float.parseFloat(numericPart);
+        var value = Float.parseFloat(numericPart.replace(',', '.'));
         switch (modifierCharacter) {
             case 'p' -> value /= 1_000_000_000_000f; // pico
             case 'n' -> value /= 1_000_000_000f;     // nano
@@ -84,7 +87,7 @@ public class FloatProperty extends ComponentProperty<Float> {
             value *= 1e-6f;
             suffix = "M";
         }
-        return String.format("%.2f%s", value, suffix);
+        return String.format(Locale.ROOT, "%.2f%s", value, suffix);
     }
 
     @Override

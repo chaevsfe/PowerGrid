@@ -219,7 +219,8 @@ public class WireItem extends Item implements IWire {
         for(var point : result.points())
             addedLength += point.length();
 
-        var newItems = (int) Math.ceil(entity1.getTotalLength() + entity2.getTotalLength() + addedLength - entity1.getWireCount() - entity2.getWireCount());
+        var entry = WireRegistry.forItem(world, stack.getItem());
+        var newItems = Math.max(0, (int) Math.ceil((entity1.getTotalLength() + entity2.getTotalLength() + addedLength) * entry.itemsPerMeter() - entity1.getWireCount() - entity2.getWireCount()));
         if(!PlayerUtilities.hasEnoughItems(player, stack, newItems)) {
             if(player != null)
                 player.sendOverlayMessage(Lang.translate("message.connection_missing_items").style(ChatFormatting.RED).component());
@@ -261,6 +262,7 @@ public class WireItem extends Item implements IWire {
         }
 
         sourceEntity.discard();
+        PlayerUtilities.removeItems(player, stack, newItems);
         return ResultHolder.success(targetEntity);
     }
 

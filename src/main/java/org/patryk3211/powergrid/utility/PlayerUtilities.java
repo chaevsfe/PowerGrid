@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -48,6 +49,8 @@ public class PlayerUtilities {
     }
 
     public static void removeItems(Player player, Item item, int count) {
+        if(count <= 0)
+            return;
         if(player.isCreative())
             return;
         var inv = player.getInventory();
@@ -55,6 +58,8 @@ public class PlayerUtilities {
     }
 
     public static void removeItems(@Nullable Player player, ItemStack usedStack, int count) {
+        if(count <= 0)
+            return;
         if(player != null) {
             removeItems(player, usedStack.getItem(), count);
             return;

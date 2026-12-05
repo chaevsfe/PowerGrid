@@ -584,7 +584,7 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
     private void dissolveParallels() {
         assert level != null;
         if(parallelPositions != null) {
-            for(var parallelPos : parallelPositions) {
+            for(var parallelPos : List.copyOf(parallelPositions)) {
                 var be = level.getBlockEntity(parallelPos, ModdedBlockEntities.WINDING.get());
                 be.ifPresent(winding -> {
                     winding.ownerPosition = null;

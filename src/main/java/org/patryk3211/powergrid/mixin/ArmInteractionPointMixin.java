@@ -136,7 +136,8 @@ public abstract class ArmInteractionPointMixin {
     @Inject(
             method = "insert(Lcom/zurrtum/create/content/kinetics/mechanicalArm/ArmBlockEntity;Lnet/minecraft/world/item/ItemStack;Z)Lnet/minecraft/world/item/ItemStack;",
             at = @At("HEAD"),
-            cancellable = true
+            cancellable = true,
+            expect = 0
     )
     private void powerGrid$simulateAssembleCircuit(ArmBlockEntity blockEntity, ItemStack stack, boolean simulate, CallbackInfoReturnable<ItemStack> cir) {
         if(simulate)
@@ -147,7 +148,8 @@ public abstract class ArmInteractionPointMixin {
     @Inject(
             method = "insert(Lcom/zurrtum/create/content/kinetics/mechanicalArm/ArmBlockEntity;Lnet/minecraft/world/item/ItemStack;Z)Lnet/minecraft/world/item/ItemStack;",
             at = @At("HEAD"),
-            cancellable = true
+            cancellable = true,
+            expect = 0
     )
     private void powerGrid$insertAssembleCircuit(ArmBlockEntity blockEntity, ItemStack stack, boolean simulate, CallbackInfoReturnable<ItemStack> cir) {
         if(!simulate)
@@ -158,7 +160,8 @@ public abstract class ArmInteractionPointMixin {
     @Inject(
             method = "countSpace(Lcom/zurrtum/create/content/kinetics/mechanicalArm/ArmBlockEntity;Lnet/minecraft/world/item/ItemStack;I)I",
             at = @At("HEAD"),
-            cancellable = true
+            cancellable = true,
+            expect = 0
     )
     private void powerGrid$countSpaceAssembleCircuit(ArmBlockEntity blockEntity, ItemStack stack, int limit, CallbackInfoReturnable<Integer> cir) {
         powerGrid$insertCount(blockEntity, stack, limit, true, cir);
@@ -168,7 +171,8 @@ public abstract class ArmInteractionPointMixin {
     @Inject(
             method = "insert(Lcom/zurrtum/create/content/kinetics/mechanicalArm/ArmBlockEntity;Lnet/minecraft/world/item/ItemStack;I)I",
             at = @At("HEAD"),
-            cancellable = true
+            cancellable = true,
+            expect = 0
     )
     private void powerGrid$insertCountAssembleCircuit(ArmBlockEntity blockEntity, ItemStack stack, int limit, CallbackInfoReturnable<Integer> cir) {
         powerGrid$insertCount(blockEntity, stack, limit, false, cir);

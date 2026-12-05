@@ -21,6 +21,8 @@ import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.Tag;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Locale;
+
 public class FloatProperty extends ComponentProperty<Float> {
     private final float defaultValue;
     private final float min;
@@ -48,7 +50,7 @@ public class FloatProperty extends ComponentProperty<Float> {
         char modifierCharacter = str.charAt(str.length() - 1);
         boolean hasModifier = "pnumkM".indexOf(modifierCharacter) != -1; 
         String numericPart = hasModifier ? str.substring(0, str.length() - 1) : str;
-        var value = Float.parseFloat(numericPart);
+        var value = Float.parseFloat(numericPart.replace(',', '.'));
         switch (modifierCharacter) {
             case 'p' -> value /= 1_000_000_000_000f; // pico
             case 'n' -> value /= 1_000_000_000f;     // nano
@@ -86,7 +88,7 @@ public class FloatProperty extends ComponentProperty<Float> {
             value *= 1e-6f;
             suffix = "M";
         }
-        return String.format("%.2f%s", value, suffix);
+        return String.format(Locale.ROOT, "%.2f%s", value, suffix);
     }
 
     @Override

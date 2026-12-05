@@ -382,7 +382,11 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
             } else if(otherMain.ownerPosition != null && !otherMain.ownerPosition.equals(worldPosition)) {
                 var be = level.getBlockEntity(otherMain.ownerPosition, ModdedBlockEntities.WINDING.get());
                 // Merge owners
-                be.ifPresent(this::addParallel);
+                be.ifPresent(owner -> {
+                    adding = false;
+                    addParallel(owner);
+                    adding = true;
+                });
             }
             otherMain.clearScheduledChange();
             otherMain.ownerPosition = worldPosition;

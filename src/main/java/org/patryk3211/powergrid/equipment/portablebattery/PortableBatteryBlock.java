@@ -115,8 +115,6 @@ public class PortableBatteryBlock extends HorizontalElectricBlock implements IBE
 
         DataComponentPatch components = be.getDataPatch()
                 .forget(c -> c.equals(ModdedDataComponents.PORTABLE_BATTERY_CHARGE));
-        if (components.isEmpty())
-            return lootDrops;
 
         return lootDrops.stream()
                 .peek(stack -> {

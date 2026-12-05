@@ -424,8 +424,9 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
         wire2.setOldPosAndRot();
         wire2.reapplyPosition();
 
-        int items = (int) movedLength;
+        int items = Math.round(getWireCount() * movedLength / (movedLength + getTotalLength()));
         wire2.incrementWireCount(items);
+        incrementWireCount(-items);
 
         wire2.getEntityData().set(TEMPERATURE, getTemperature());
         wire2.setEndpoint2(getEndpoint2());

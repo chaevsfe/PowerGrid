@@ -159,7 +159,7 @@ public class WireItem extends Item implements IWire {
                     return InteractionResultHolder.fail(null);
                 }
 
-                var newItems = (int) Math.ceil((wire.getTotalLength() + addedLength) * entry.itemsPerMeter() - wire.getWireCount());
+                var newItems = Math.max(0, (int) Math.ceil((wire.getTotalLength() + addedLength) * entry.itemsPerMeter() - wire.getWireCount()));
                 if(!PlayerUtilities.hasEnoughItems(player, stack, newItems)) {
                     if(player != null)
                         player.displayClientMessage(Lang.translate("message.connection_missing_items").style(ChatFormatting.RED).component(), true);

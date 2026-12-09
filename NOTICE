@@ -33,7 +33,7 @@ circuit_board.png, circuit_design_table.png, conductive_casing.png (with its con
 sheet conductive_casing_connected.png), conductive_gauge.png, creative_source.png,
 crt_andesite.png, crt_brass.png, electric_fan.png, electric_pump.png, fe_inverter.png,
 gauge.png, punch_card_reader.png, solar_panel_bearing.png, thermometer.png,
-generator/clutch.png, generator/clutch_on.png and generator/rotor.png in
+generator/clutch.png, generator/clutch_on.png, generator/rotor.png and switches/hv_switch.png in
 assets/powergrid/textures/block/, which hold parts of Create's textures; the screen textures
 circuit_design_table.png, circuit_design_table_edit.png, circuit_design_table_load.png,
 circuit_design_table_properties.png, custom_display.png and energy_meter.png in

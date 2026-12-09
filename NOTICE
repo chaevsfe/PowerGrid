@@ -22,6 +22,39 @@ org.patryk3211.powergrid.electricity.electromagnet.MagnetizingBehaviour are deri
 Create (https://github.com/Creators-of-Create/Create, MIT licence; Copyright (c) The Create
 Team / The Creators of Create). The full licence text is included as licenses/Create-LICENSE.
 
+Some of upstream's assets are edited from assets of Create
+(https://github.com/Creators-of-Create/Create) or hold parts of them. Create's assets are All
+Rights Reserved by The Create Team / The Creators of Create (Create's licence, included as
+licenses/Create-LICENSE), so upstream's Apache licence does not cover those parts, and they stay
+under Create's terms: the item textures assets/powergrid/textures/item/pentode.png and
+triode.png, recoloured from Create's electron_tube texture, thyratron.png, edited from the same
+texture, and magnet.png, edited from Create's zinc_ingot texture; the block textures
+circuit_board.png, circuit_design_table.png, conductive_casing.png (with its connected-texture
+sheet conductive_casing_connected.png), conductive_gauge.png, creative_source.png,
+crt_andesite.png, crt_brass.png, electric_fan.png, electric_pump.png, fe_inverter.png,
+gauge.png, punch_card_reader.png, solar_panel_bearing.png, thermometer.png,
+generator/clutch.png, generator/clutch_on.png and generator/rotor.png in
+assets/powergrid/textures/block/, which hold parts of Create's textures; the screen textures
+circuit_design_table.png, circuit_design_table_edit.png, circuit_design_table_load.png,
+circuit_design_table_properties.png, custom_display.png and energy_meter.png in
+assets/powergrid/textures/gui/, built with parts of Create's screen textures; the models
+base.json, base_power.json, current_head.json, power_head.json, voltage_head.json,
+item_current.json, item_power.json and item_voltage.json in
+assets/powergrid/models/block/gauge/, edited from Create's gauge models, base.json and item.json
+in assets/powergrid/models/block/thermometer/, edited from Create's steam engine gauge model,
+assets/powergrid/models/item/drill/head.json, built from the elements of Create's mechanical
+drill head model, and assets/powergrid/models/item/electrozapper/item.json, which holds elements
+of Create's handheld worldshaper model; and a few strings in the language files in
+assets/powergrid/lang/, which are the same as strings in Create's language files.
+
+Some of upstream's textures are edited from Minecraft's textures, and the parts that come from
+Minecraft remain the property of Mojang Studios: assets/powergrid/textures/block/acid_still.png
+and acid_flow.png, recoloured from Minecraft's lava_still and lava_flow textures;
+circuit_board_pad.png and circuit_board_trace.png in the same folder, edited from Minecraft's
+copper_block texture; modular_display/body.png in the same folder, which holds parts of
+Minecraft's spruce_planks texture; and assets/powergrid/textures/item/acid_bucket.png and
+potato_battery.png, edited from Minecraft's bucket and potato textures.
+
 This distribution bundles the following third-party libraries as nested jars, as upstream does:
 
   Efficient Java Matrix Library (EJML) 0.44.0 - Copyright Peter Abeles and contributors,

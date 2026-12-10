@@ -28,11 +28,14 @@ Rights Reserved by The Create Team / The Creators of Create (Create's licence, i
 licenses/Create-LICENSE), so upstream's Apache licence does not cover those parts, and they stay
 under Create's terms: the item textures assets/powergrid/textures/item/pentode.png and
 triode.png, recoloured from Create's electron_tube texture, thyratron.png, edited from the same
-texture, and magnet.png, edited from Create's zinc_ingot texture; the block textures
+texture, magnet.png, edited from Create's zinc_ingot texture, zinc_sheet.png, edited from
+Create's copper_sheet texture, and circuit_schematic.png, punch_card.png and
+incomplete_punch_card.png, edited from Create's empty_schematic texture; the block textures
 circuit_board.png, circuit_design_table.png, conductive_casing.png (with its connected-texture
 sheet conductive_casing_connected.png), conductive_gauge.png, creative_source.png,
 crt_andesite.png, crt_brass.png, electric_fan.png, electric_pump.png, fe_inverter.png,
 gauge.png, punch_card_reader.png, solar_panel_bearing.png, thermometer.png,
+battery/battery_top.png (with its connected-texture sheet battery/battery_top_connected.png),
 generator/clutch.png, generator/clutch_on.png, generator/rotor.png and switches/hv_switch.png in
 assets/powergrid/textures/block/, which hold parts of Create's textures; the screen textures
 circuit_design_table.png, circuit_design_table_edit.png, circuit_design_table_load.png,
@@ -51,7 +54,8 @@ Some of upstream's textures are edited from Minecraft's textures, and the parts 
 Minecraft remain the property of Mojang Studios: assets/powergrid/textures/block/acid_still.png
 and acid_flow.png, recoloured from Minecraft's lava_still and lava_flow textures;
 circuit_board_pad.png and circuit_board_trace.png in the same folder, edited from Minecraft's
-copper_block texture; modular_display/body.png in the same folder, which holds parts of
+copper_block texture; dyed_light_bulb.png in the same folder, which holds parts of Minecraft's
+white_stained_glass texture; modular_display/body.png in the same folder, which holds parts of
 Minecraft's spruce_planks texture; and assets/powergrid/textures/item/acid_bucket.png and
 potato_battery.png, edited from Minecraft's bucket and potato textures.
 

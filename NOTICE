@@ -46,7 +46,12 @@ item_current.json, item_power.json and item_voltage.json in
 assets/powergrid/models/block/gauge/, edited from Create's gauge models, base.json and item.json
 in assets/powergrid/models/block/thermometer/, edited from Create's steam engine gauge model,
 assets/powergrid/models/item/drill/head.json, built from the elements of Create's mechanical
-drill head model, and assets/powergrid/models/item/electrozapper/item.json, which holds elements
+drill head model, the winding end models end.json, end_1.json and end_v.json in
+assets/powergrid/models/block/winding/ and winding_end.json and winding_end_v.json in
+winding/empty/ and the item models of the plotter, punch card reader and HV breaker, which hold
+the box of Create's shaft model, the solar panel bearing model
+solar_panel/solar_panel_bearing_block.json, which holds the box of Create's half shaft model,
+and assets/powergrid/models/item/electrozapper/item.json, which holds elements
 of Create's handheld worldshaper model; and a few strings in the language files in
 assets/powergrid/lang/, which are the same as strings in Create's language files.
 

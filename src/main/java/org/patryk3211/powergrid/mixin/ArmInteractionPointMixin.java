@@ -34,6 +34,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Group;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -54,7 +55,7 @@ public abstract class ArmInteractionPointMixin {
 
     @Unique
     @Nullable
-    private ItemStack powerGrid$handleDepot(ArmBlockEntity blockEntity, ItemStack stack, boolean simulate) {
+    private Boolean powerGrid$handleDepot(ArmBlockEntity blockEntity, ItemStack stack, boolean simulate) {
         var handler = getHandler(blockEntity);
         if(handler == null)
             return null;
@@ -64,19 +65,19 @@ public abstract class ArmInteractionPointMixin {
                 continue;
             var newCircuit = IncompleteCircuitItem.insert(getLevel(), circuit, stack);
             if(newCircuit == null)
-                return stack;
+                return false;
             if(!simulate) {
                 handler.setItem(slot, newCircuit);
                 handler.setChanged();
             }
-            return powerGrid$consumeOne(stack);
+            return true;
         }
         return null;
     }
 
     @Unique
     @Nullable
-    private ItemStack powerGrid$handleBelt(ItemStack stack, boolean simulate) {
+    private Boolean powerGrid$handleBelt(ItemStack stack, boolean simulate) {
         var beltBE = BeltHelper.getSegmentBE(getLevel(), getPos());
         if(beltBE == null)
             return null;
@@ -101,27 +102,75 @@ public abstract class ArmInteractionPointMixin {
         });
         if(found.isFalse())
             return null;
-        if(inserted.isFalse())
-            return stack;
-        return powerGrid$consumeOne(stack);
+        return inserted.isTrue();
     }
 
+    @Unique
+    @Nullable
+    private Boolean powerGrid$assembleCircuit(ArmBlockEntity blockEntity, ItemStack stack, boolean simulate) {
+        var level = getLevel();
+        if(level == null || level.isClientSide() || stack.isEmpty())
+            return null;
+        if((Object) this instanceof AllArmInteractionPointTypes.BeltPoint)
+            return powerGrid$handleBelt(stack, simulate);
+        if((Object) this instanceof AllArmInteractionPointTypes.DepotPoint)
+            return powerGrid$handleDepot(blockEntity, stack, simulate);
+        return null;
+    }
+
+    @Unique
+    private void powerGrid$insertStack(ArmBlockEntity blockEntity, ItemStack stack, boolean simulate, CallbackInfoReturnable<ItemStack> cir) {
+        var accepted = powerGrid$assembleCircuit(blockEntity, stack, simulate);
+        if(accepted != null)
+            cir.setReturnValue(accepted ? powerGrid$consumeOne(stack) : stack);
+    }
+
+    @Unique
+    private void powerGrid$insertCount(ArmBlockEntity blockEntity, ItemStack stack, int limit, boolean simulate, CallbackInfoReturnable<Integer> cir) {
+        var accepted = powerGrid$assembleCircuit(blockEntity, stack, simulate || limit <= 0);
+        if(accepted != null)
+            cir.setReturnValue(accepted && limit > 0 ? 1 : 0);
+    }
+
+    @Group(name = "powergrid_arm_count_space", min = 1)
+    @Inject(
+            method = "insert(Lcom/zurrtum/create/content/kinetics/mechanicalArm/ArmBlockEntity;Lnet/minecraft/world/item/ItemStack;Z)Lnet/minecraft/world/item/ItemStack;",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private void powerGrid$simulateAssembleCircuit(ArmBlockEntity blockEntity, ItemStack stack, boolean simulate, CallbackInfoReturnable<ItemStack> cir) {
+        if(simulate)
+            powerGrid$insertStack(blockEntity, stack, true, cir);
+    }
+
+    @Group(name = "powergrid_arm_insert", min = 1)
     @Inject(
             method = "insert(Lcom/zurrtum/create/content/kinetics/mechanicalArm/ArmBlockEntity;Lnet/minecraft/world/item/ItemStack;Z)Lnet/minecraft/world/item/ItemStack;",
             at = @At("HEAD"),
             cancellable = true
     )
     private void powerGrid$insertAssembleCircuit(ArmBlockEntity blockEntity, ItemStack stack, boolean simulate, CallbackInfoReturnable<ItemStack> cir) {
-        var level = getLevel();
-        if(level == null || level.isClientSide() || stack.isEmpty())
-            return;
-        ItemStack remainder = null;
-        if((Object) this instanceof AllArmInteractionPointTypes.BeltPoint) {
-            remainder = powerGrid$handleBelt(stack, simulate);
-        } else if((Object) this instanceof AllArmInteractionPointTypes.DepotPoint) {
-            remainder = powerGrid$handleDepot(blockEntity, stack, simulate);
-        }
-        if(remainder != null)
-            cir.setReturnValue(remainder);
+        if(!simulate)
+            powerGrid$insertStack(blockEntity, stack, false, cir);
+    }
+
+    @Group(name = "powergrid_arm_count_space", min = 1)
+    @Inject(
+            method = "countSpace(Lcom/zurrtum/create/content/kinetics/mechanicalArm/ArmBlockEntity;Lnet/minecraft/world/item/ItemStack;I)I",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private void powerGrid$countSpaceAssembleCircuit(ArmBlockEntity blockEntity, ItemStack stack, int limit, CallbackInfoReturnable<Integer> cir) {
+        powerGrid$insertCount(blockEntity, stack, limit, true, cir);
+    }
+
+    @Group(name = "powergrid_arm_insert", min = 1)
+    @Inject(
+            method = "insert(Lcom/zurrtum/create/content/kinetics/mechanicalArm/ArmBlockEntity;Lnet/minecraft/world/item/ItemStack;I)I",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private void powerGrid$insertCountAssembleCircuit(ArmBlockEntity blockEntity, ItemStack stack, int limit, CallbackInfoReturnable<Integer> cir) {
+        powerGrid$insertCount(blockEntity, stack, limit, false, cir);
     }
 }

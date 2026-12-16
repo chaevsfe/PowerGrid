@@ -444,6 +444,8 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
 
     @Override
     public void kill(ServerLevel level) {
+        if(isRemoved())
+            return;
         for(int i = itemCount; i > 0; i -= 64) {
             spawnAtLocation(level, new ItemStack(item, Math.min(i, 64)));
         }

@@ -96,6 +96,7 @@ public class CircuitBoardBlockEntity extends ElectricBlockEntity implements IEle
     private int angleYCache = 0;
     private int terminalCountCache = 0;
     private int interactableCountCache = 0;
+    private boolean edgesConnected = false;
 
     public CircuitBoardBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -381,10 +382,19 @@ public class CircuitBoardBlockEntity extends ElectricBlockEntity implements IEle
     public void initialize() {
         super.initialize();
         edgeConnect();
+        edgesConnected = true;
         if(level.isClientSide()) {
             // Layer position doesn't matter here.
             ModdedPackets.sendToServer(new EndpointTrackingC2SPacket(new CircuitBoardEndpoint(worldPosition, 0, 0), false));
         }
+    }
+
+    @Override
+    public void setBlockState(BlockState state) {
+        var previous = getBlockState();
+        super.setBlockState(state);
+        if(edgesConnected && level != null && !isRemoved() && previous != state)
+            edgeConnect();
     }
 
     @Override

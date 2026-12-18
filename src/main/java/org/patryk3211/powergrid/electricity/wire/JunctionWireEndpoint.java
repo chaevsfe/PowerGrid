@@ -167,6 +167,7 @@ public class JunctionWireEndpoint implements IWireEndpoint {
                     } else {
                         source.setEndpoint1(target.getEndpoint1());
                     }
+                    source.incrementWireCount(target.getWireCount());
                 }
                 target.discard();
             } else {

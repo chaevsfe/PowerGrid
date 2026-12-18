@@ -566,6 +566,7 @@ public class CircuitBoardBlockEntity extends ElectricBlockEntity implements IEle
     @Override
     public void invalidate() {
         super.invalidate();
+        disconnectViad();
         if(level.isClientSide()) {
             // Layer position doesn't matter here.
             ModdedPackets.sendToServer(new EndpointTrackingC2SPacket(new CircuitBoardEndpoint(worldPosition, 0, 0), true));

@@ -1,7 +1,9 @@
 package org.patryk3211.powergrid.electricity.pump;
 
 import com.zurrtum.create.content.fluids.FluidPropagator;
+import com.zurrtum.create.content.fluids.pipes.AxisPipeBlock;
 import com.zurrtum.create.content.fluids.pipes.FluidPipeBlock;
+import com.zurrtum.create.content.fluids.pump.PumpBlock;
 import com.zurrtum.create.foundation.block.IBE;
 import com.zurrtum.create.catnip.data.Iterate;
 import com.zurrtum.create.catnip.math.VoxelShaper;
@@ -17,6 +19,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -51,10 +54,16 @@ public class ElectricPumpBlock extends DirectionalElectricBlock implements IBE<E
     }
 
     public void neighborUpdate(BlockState state, Level world, BlockPos pos, Block otherBlock, BlockPos neighborPos, boolean isMoving) {
-        Direction dir = FluidPropagator.validateNeighbourChange(state, world, pos, otherBlock, neighborPos, isMoving);
-        if(dir != null) {
-            if(isOpenAt(state, dir)) {
+        if(world.isClientSide())
+            return;
+        var neighbor = world.getBlockState(neighborPos).getBlock();
+        if(neighbor instanceof FluidPipeBlock || neighbor instanceof AxisPipeBlock || neighbor instanceof PumpBlock
+                || neighbor instanceof ElectricPumpBlock || neighbor instanceof LiquidBlock)
+            return;
+        for(Direction dir : Iterate.directions) {
+            if(isOpenAt(state, dir) && pos.relative(dir).equals(neighborPos)) {
                 world.scheduleTick(pos, this, 1, TickPriority.HIGH);
+                return;
             }
         }
     }

@@ -220,6 +220,7 @@ public class PunchCardReaderBlockEntity extends ElectricKineticBlockEntity {
     private class CardInventory implements SidedItemInventory {
         private final Access access;
         private boolean insertFromTop;
+        private boolean placing;
 
         private CardInventory(Access access) {
             this.access = access;
@@ -262,7 +263,10 @@ public class PunchCardReaderBlockEntity extends ElectricKineticBlockEntity {
 
         @Override
         public boolean canPlaceItem(int slot, ItemStack stack) {
-            return slot == 0 && stack.getItem() instanceof PunchCardItem && currentItem().isEmpty();
+            boolean accepts = slot == 0 && stack.getItem() instanceof PunchCardItem && currentItem().isEmpty();
+            if(accepts)
+                placing = true;
+            return accepts;
         }
 
         @Override
@@ -284,8 +288,10 @@ public class PunchCardReaderBlockEntity extends ElectricKineticBlockEntity {
         public void setItem(int slot, ItemStack stack) {
             boolean inserted = !stack.isEmpty() && currentItem().isEmpty();
             inventory.setItem(slot, stack);
-            if(inserted)
+            if(inserted && placing)
                 prevAngle = angle = insertFromTop ? 0 : 16;
+            if(!stack.isEmpty())
+                placing = false;
             notifyUpdate();
         }
     }

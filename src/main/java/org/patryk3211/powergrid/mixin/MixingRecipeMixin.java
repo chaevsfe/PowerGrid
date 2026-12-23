@@ -41,11 +41,16 @@ public class MixingRecipeMixin {
     )
     private void powerGrid$applyTransferNbt(BasinInput input, CallbackInfoReturnable<Boolean> cir, @Local List<ItemStack> outputs) {
         var items = input.items();
-        var consumed = new ArrayList<ItemStack>(items.getContainerSize());
-        for(int slot = 0; slot < items.getContainerSize(); ++slot) {
-            var stack = items.getItem(slot);
-            if(!stack.isEmpty())
-                consumed.add(stack);
+        var ingredients = ((MixingRecipe) (Object) this).ingredients();
+        var consumed = new ArrayList<ItemStack>(ingredients.size());
+        for(var ingredient : ingredients) {
+            for(int slot = 0; slot < items.getContainerSize(); ++slot) {
+                var stack = items.getItem(slot);
+                if(!stack.isEmpty() && ingredient.test(stack)) {
+                    consumed.add(stack);
+                    break;
+                }
+            }
         }
         RecipeNbtTransfer.transfer(consumed, outputs);
     }

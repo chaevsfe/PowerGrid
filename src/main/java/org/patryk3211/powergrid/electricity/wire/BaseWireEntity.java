@@ -148,20 +148,23 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
         var world = level();
         temperatureUpdate();
 
+        boolean resolved = false;
         if((deferEndpointResolution & 1) != 0) {
             if(endpoint1 != null && endpoint1.isValid(world)) {
                 endpoint1.assignWireEntity(this);
                 deferEndpointResolution &= ~1;
-                makeWire();
+                resolved = true;
             }
         }
         if((deferEndpointResolution & 2) != 0) {
             if(endpoint2 != null && endpoint2.isValid(world)) {
                 endpoint2.assignWireEntity(this);
                 deferEndpointResolution &= ~2;
-                makeWire();
+                resolved = true;
             }
         }
+        if(resolved)
+            makeWire();
 
         if(isOverheated()) {
             // Remove to prevent power transfer in the 5 particle ticks.
@@ -522,7 +525,10 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
     public abstract void unloaded();
 
     public static void entityUnload(Entity entity, ServerLevel world) {
-        if(entity instanceof BaseWireEntity wire)
+        if(entity instanceof BaseWireEntity wire) {
+            if(!wire.isRemoved())
+                wire.redeferEndpoints();
             wire.unloaded();
+        }
     }
 }

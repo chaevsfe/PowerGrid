@@ -114,6 +114,8 @@ public class ThyratronComponent extends MirrorableComponent implements IRendered
         placed.add(heater);
 
         var data = new RenderData();
+        if (placed.customData instanceof RenderData previous)
+            data.sound = previous.sound;
         placed.customData = data;
 
         final var operatingTemperature = 1400f;
@@ -158,7 +160,7 @@ public class ThyratronComponent extends MirrorableComponent implements IRendered
             data.wasLit = lit;
             data.plasma.updateChaseTarget(lit ? STEADY_PLASMA : 0);
             data.strike.updateChaseTarget(0);
-            ThyratronSounds.tick(placed, lit);
+            ThyratronSounds.tick(placed, data, lit);
         });
         placed.onServerWorld(() -> world -> {
             if (wire.isLit() != placed.get(LIT)) {
@@ -184,6 +186,7 @@ public class ThyratronComponent extends MirrorableComponent implements IRendered
         public float heaterPrev;
         public float heater;
         public boolean wasLit;
+        public Object sound;
         public final LerpedFloat plasma = LerpedFloat.linear()
                 .chase(0, 0.45f, LerpedFloat.Chaser.EXP);
         public final LerpedFloat strike = LerpedFloat.linear()

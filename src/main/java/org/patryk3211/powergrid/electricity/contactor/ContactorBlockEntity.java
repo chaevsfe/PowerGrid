@@ -40,6 +40,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public class ContactorBlockEntity extends ElectricBlockEntity {
+    private static final int SETTLE_TICKS = 100;
+
     private ElectricWire coil;
 
     @Nullable
@@ -47,6 +49,7 @@ public class ContactorBlockEntity extends ElectricBlockEntity {
     private SwitchedWire switch2;
 
     private int splitCooldown;
+    private int settleTicks;
 
     private boolean state;
     private final Set<ContactorBlockEntity> external = new HashSet<>();
@@ -82,6 +85,8 @@ public class ContactorBlockEntity extends ElectricBlockEntity {
     }
 
     private void setState(boolean newState) {
+        var changed = state != newState;
+        state = newState;
         if(newState || external.isEmpty()) {
             if(switch1 != null) {
                 switch1.setState(newState);
@@ -90,7 +95,7 @@ public class ContactorBlockEntity extends ElectricBlockEntity {
                 electricBehaviour.rebuildCircuit(false);
             }
         }
-        if(state != newState) {
+        if(changed) {
             if(!level.isClientSide()) {
                 // Play sound
                 if (newState) {
@@ -120,7 +125,6 @@ public class ContactorBlockEntity extends ElectricBlockEntity {
                 checkPos(pos2, newState, checkQueue);
             }
         }
-        state = newState;
         setChanged();
         updateComparators();
     }
@@ -162,6 +166,11 @@ public class ContactorBlockEntity extends ElectricBlockEntity {
     }
 
     @Override
+    public void unpaused() {
+        settleTicks = state ? SETTLE_TICKS : 0;
+    }
+
+    @Override
     public void electricalTick() {
         applyPower(switch1);
         applyPower(switch2);
@@ -172,7 +181,12 @@ public class ContactorBlockEntity extends ElectricBlockEntity {
             if (I > 2.0f) {
                 setState(true);
                 splitCooldown = 0;
-            } else if (I < 2.0f * ModdedConfigs.server().electricity.holdingCurrentPercent.getF()) {
+                settleTicks = 0;
+            } else if (I >= 2.0f * ModdedConfigs.server().electricity.holdingCurrentPercent.getF()) {
+                settleTicks = 0;
+            } else if (settleTicks > 0) {
+                --settleTicks;
+            } else {
                 setState(false);
             }
         }

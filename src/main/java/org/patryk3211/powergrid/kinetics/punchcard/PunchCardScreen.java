@@ -100,9 +100,9 @@ public class PunchCardScreen extends AbstractSimiContainerScreen<PunchCardMenu> 
                     .add(Component.literal(menu.getAuthor()))
                     .component()), 9, Lang.translate("gui.punch_card.author")
                     .add(Component.literal(menu.getAuthor()))
-                    .component(), font);
+                    .component().withColor(0xa6937d), font);
 
-            var nameWidget = new StringWidget(leftPos + 60, topPos + 4, font.width(name), 9, Component.literal(name.getString()), font);
+            var nameWidget = new StringWidget(leftPos + 60, topPos + 4, font.width(name), 9, Component.literal(name.getString()).withColor(0xa6937d), font);
 
             nameField = null;
             addRenderableWidgets(author, nameWidget);

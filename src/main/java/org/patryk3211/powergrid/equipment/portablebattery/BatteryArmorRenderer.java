@@ -20,31 +20,39 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.core.Direction;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.item.ItemStack;
-import org.patryk3211.powergrid.collections.ModdedItems;
 import org.patryk3211.powergrid.electricity.base.HorizontalElectricBlock;
 
 @Environment(EnvType.CLIENT)
-public class BatteryArmorRenderer implements ArmorRenderer {
+public class BatteryArmorRenderer extends RenderLayer<HumanoidRenderState, HumanoidModel<HumanoidRenderState>> {
+    public BatteryArmorRenderer(RenderLayerParent<HumanoidRenderState, HumanoidModel<HumanoidRenderState>> parent) {
+        super(parent);
+    }
+
+    @SuppressWarnings("unchecked")
     public static void register() {
-        ArmorRenderer.register(new BatteryArmorRenderer(), ModdedItems.PORTABLE_BATTERY.get());
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            if(renderer.getModel() instanceof HumanoidModel<?>)
+                helper.register(new BatteryArmorRenderer(
+                        (RenderLayerParent<HumanoidRenderState, HumanoidModel<HumanoidRenderState>>) (Object) renderer));
+        });
     }
 
     @Override
-    public void render(PoseStack matrices, SubmitNodeCollector submitter, ItemStack stack, HumanoidRenderState state,
-                       EquipmentSlot slot, int light, HumanoidModel<HumanoidRenderState> contextModel) {
+    public void submit(PoseStack matrices, SubmitNodeCollector submitter, int light, HumanoidRenderState state,
+                       float yRot, float xRot) {
         if(state.pose == Pose.SLEEPING)
             return;
 
-        if(!(stack.getItem() instanceof PortableBatteryItem item))
+        if(!(state.chestEquipment.getItem() instanceof PortableBatteryItem item))
             return;
 
         var renderedState = item.getBlock().defaultBlockState()
@@ -53,7 +61,7 @@ public class BatteryArmorRenderer implements ArmorRenderer {
 
         matrices.pushPose();
 
-        contextModel.body.translateAndRotate(matrices);
+        getParentModel().body.translateAndRotate(matrices);
         matrices.translate(-1 / 2f, 10 / 16f, 1f);
         matrices.scale(1, -1, -1);
 

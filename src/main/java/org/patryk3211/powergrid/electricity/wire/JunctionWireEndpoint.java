@@ -154,6 +154,8 @@ public class JunctionWireEndpoint implements IWireEndpoint {
         if(entry == null)
             return;
         entry.holders.remove(entity);
+        if(!entity.level().isClientSide() && GlobalElectricNetworks.getWorldNetworks(entity.level()).hasUnloadedWires(this))
+            return;
         if(entry.holders.size() == 2) {
             if(entity.level().isClientSide())
                 return;

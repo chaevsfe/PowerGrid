@@ -106,6 +106,8 @@ public class CircuitDesignTableBlockEntity extends ElectricBlockEntity implement
     }
 
     public void writeToItem(boolean isCreative) {
+        if(!inventory.getItem(2).isEmpty())
+            return;
         if(!isCreative) {
             var stack = inventory.getItem(1);
             if (stack.isEmpty() || level.isClientSide)

@@ -68,9 +68,23 @@ public interface Expression {
         return in.substring(funLen, in.length() - 1);
     }
 
+    private static boolean isEnclosed(String eqStr) {
+        if(eqStr.charAt(0) != '(')
+            return false;
+        int depth = 0;
+        for(int i = 0; i < eqStr.length(); ++i) {
+            char c = eqStr.charAt(i);
+            if(c == '(')
+                ++depth;
+            else if(c == ')' && --depth == 0)
+                return i == eqStr.length() - 1;
+        }
+        return false;
+    }
+
     static Expression parse(String eqStr) {
         eqStr = eqStr.trim();
-        if(eqStr.charAt(0) == '(' && eqStr.charAt(eqStr.length() - 1) == ')')
+        while(isEnclosed(eqStr))
             eqStr = eqStr.substring(1, eqStr.length() - 1).trim();
 
         Expression eq = null;

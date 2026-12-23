@@ -1,5 +1,6 @@
 /*
  * Copyright 2025 patryk3211
+ * Modified 2026 by chaevsfe for the unofficial Fabric 1.20.1 port.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,7 +20,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import org.patryk3211.powergrid.collections.ModdedBlockEntities;
 import org.patryk3211.powergrid.collections.ModdedBlocks;
 import org.patryk3211.powergrid.electricity.sim.calculation.Precalculated;
 import org.patryk3211.powergrid.electricity.sim.calculation.PrecalculatedN;
@@ -73,10 +73,10 @@ public class InductionRotorBlockEntity extends RotorBlockEntity {
 
     public void canPlace() {
         assert level != null;
-        var state = getBlockState();
-        var thisBlock = state.getBlock();
-        var rotorAxis = state.getValue(InductionRotorBlock.AXIS);
-        boolean canPlace = true;
+        if(level.isClientSide)
+            return;
+        int radius = this instanceof LargeInductionRotorBlockEntity ? 1 : 0;
+        var rotorAxis = getBlockState().getValue(InductionRotorBlock.AXIS);
         for(var dir : Direction.values()) {
             if(dir.getAxis() == rotorAxis)
                 continue;
@@ -91,26 +91,20 @@ public class InductionRotorBlockEntity extends RotorBlockEntity {
             for(int i = -1; i <= 1; ++i) {
                 var posInner = worldPosition.relative(dir, 1).relative(axis2, i);
                 var posOuter = worldPosition.relative(dir, 2).relative(axis2, i);
-
-                if (level.getBlockState(posInner).getBlock() == ModdedBlocks.GENERATOR_INDUCTION_ROTOR.get()) {
-                    if (thisBlock == ModdedBlocks.GENERATOR_LARGE_INDUCTION_ROTOR.get()) {
-                        canPlace = false;
-                    }
-                }
-                if (level.getBlockState(posInner).getBlock() == ModdedBlocks.GENERATOR_LARGE_INDUCTION_ROTOR.get()) {
-                    canPlace = false;
-                }
-                if (level.getBlockState(posOuter).getBlock() == ModdedBlocks.GENERATOR_LARGE_INDUCTION_ROTOR.get()) {
-                    if (this instanceof LargeInductionRotorBlockEntity) {
-                        canPlace = false;
-                    }
-                }
-                if (!canPlace) {
-                    level.destroyBlock(this.getBlockPos(), true);
-                    break;
+                if(overlapsLarge(posInner, radius) || radius == 1 && (ModdedBlocks.GENERATOR_INDUCTION_ROTOR.has(level.getBlockState(posInner)) || overlapsLarge(posOuter, radius))) {
+                    level.destroyBlock(worldPosition, true);
+                    return;
                 }
             }
         }
+    }
+
+    private boolean overlapsLarge(BlockPos pos, int radius) {
+        var state = level.getBlockState(pos);
+        if(!ModdedBlocks.GENERATOR_LARGE_INDUCTION_ROTOR.has(state))
+            return false;
+        var axis = state.getValue(InductionRotorBlock.AXIS);
+        return Math.abs(pos.get(axis) - worldPosition.get(axis)) <= radius;
     }
 
     private void recalculateField(StampedSupplier<Precalculated<Float>>[] deps, Precalculated<Float>.ValueHandler handler) {

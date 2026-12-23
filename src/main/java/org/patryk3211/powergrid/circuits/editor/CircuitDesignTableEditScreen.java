@@ -175,11 +175,11 @@ public class CircuitDesignTableEditScreen<T extends CircuitEditMenu<?>> extends 
 
         var name = menu.contentHolder.getSchematicName();
         nameField = new EditBox(font, leftPos + 4 - 11, topPos + 3, 148, 9, net.minecraft.network.chat.Component.empty());
+        nameField.setMaxLength(35);
         nameField.setValue(name);
         nameField.setTextColor(-1);
         nameField.setTextColorUneditable(-1);
         nameField.setBordered(false);
-        nameField.setMaxLength(35);
         nameField.setEditable(true);
 
         selectedComponent = null;

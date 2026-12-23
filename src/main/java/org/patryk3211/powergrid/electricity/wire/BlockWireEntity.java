@@ -324,6 +324,8 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
 
     @Override
     public void endpointRemoved(IWireEndpoint endpoint) {
+        if(isRemoved())
+            return;
         // TODO: Remove unsupported segments up to the first supported one.
         if(segments.size() <= 1) {
             if(endpoint.equals(getEndpoint2())) {

@@ -21,12 +21,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundSource;
 import org.jetbrains.annotations.NotNull;
+import org.patryk3211.powergrid.circuits.components.ThyratronComponent;
 import org.patryk3211.powergrid.circuits.schematic.PlacedComponent;
 import org.patryk3211.powergrid.collections.ModdedSoundEvents;
 import org.patryk3211.powergrid.utility.sound.ContinuousSound;
-
-import java.util.Map;
-import java.util.WeakHashMap;
 
 import static org.patryk3211.powergrid.circuits.components.NeonBulbComponent.LIT;
 
@@ -36,10 +34,14 @@ public class ThyratronSounds {
     private static final int HUM_DELAY_TICKS = 5;
     private static final int HUM_FADE_TICKS = 5;
 
-    private static final Map<PlacedComponent, State> STATES = new WeakHashMap<>();
-
-    public static void tick(@NotNull PlacedComponent placed, boolean lit) {
-        var state = STATES.computeIfAbsent(placed, $ -> new State());
+    public static void tick(@NotNull PlacedComponent placed, @NotNull ThyratronComponent.RenderData data, boolean lit) {
+        State state;
+        if (data.sound instanceof State current) {
+            state = current;
+        } else {
+            state = new State();
+            data.sound = state;
+        }
         var sounds = Minecraft.getInstance().getSoundManager();
         if (lit)
             state.humTicks = Math.min(state.humTicks + 1, HUM_DELAY_TICKS);
@@ -53,6 +55,7 @@ public class ThyratronSounds {
                         ModdedSoundEvents.THYRATRON_HUM.getMainEvent(), SoundSource.BLOCKS,
                         pos.x, pos.y, pos.z, HUM_VOLUME, 1.0f, HUM_FADE_TICKS,
                         () -> !placed.destroyed && placed.get(LIT) && state.humTicks >= HUM_DELAY_TICKS);
+                state.buzz.keepAlive();
                 sounds.play(state.buzz);
             } else {
                 state.buzz.keepAlive();

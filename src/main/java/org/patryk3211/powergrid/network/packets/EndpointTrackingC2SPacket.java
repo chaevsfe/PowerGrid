@@ -17,7 +17,9 @@
 package org.patryk3211.powergrid.network.packets;
 
 import dev.architectury.networking.NetworkManager;
+import net.minecraft.core.SectionPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.LevelAccessor;
@@ -79,8 +81,10 @@ public class EndpointTrackingC2SPacket implements SimplePacket {
         var pos = endpoint.getExactPosition(level);
         if(pos == null)
             return false;
-        var range = (level.getServer().getPlayerList().getViewDistance() + 1) * 16.0;
-        return player.distanceToSqr(pos) <= range * range;
+        var viewDistance = level.getServer().getPlayerList().getViewDistance();
+        return ChunkMap.isChunkInRange(
+                SectionPos.blockToSectionCoord(pos.x), SectionPos.blockToSectionCoord(pos.z),
+                SectionPos.blockToSectionCoord(player.getX()), SectionPos.blockToSectionCoord(player.getZ()), viewDistance);
     }
 
     private static boolean positionLoaded(IWireEndpoint endpoint, ServerLevel level) {

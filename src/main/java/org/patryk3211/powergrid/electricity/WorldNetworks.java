@@ -1259,6 +1259,14 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
         return lineParts.get(persistentOwnerId);
     }
 
+    public void dropWaitingParts(UUID owner) {
+        for(var id : List.of(new SimpleId(owner), new ComplexId(owner, 0), new ComplexId(owner, 1))) {
+            var part = lineParts.get(id);
+            if(part != null && part.owner == null)
+                part.remove();
+        }
+    }
+
     public void inNetwork(@Nullable ElectricalNetwork network, @NotNull OwnedFloatingNode node) {
         if(network == null)
             return;

@@ -74,7 +74,7 @@ public class FuseHolderBlock extends SurfaceElectricBlock implements IBE<FuseHol
                     return InteractionResult.SUCCESS;
                 }
             }
-            return InteractionResult.FAIL;
+            return stack.isEmpty() ? InteractionResult.TRY_WITH_EMPTY_HAND : InteractionResult.FAIL;
         });
     }
 

@@ -27,6 +27,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.patryk3211.powergrid.circuits.circuitboard.CircuitBoardBlockEntity;
+import org.patryk3211.powergrid.circuits.components.PotentiometerComponent;
 import org.patryk3211.powergrid.circuits.components.properties.ComponentProperty;
 import org.patryk3211.powergrid.circuits.components.properties.PropertyEntry;
 import org.patryk3211.powergrid.circuits.schematic.PlacedComponent;
@@ -105,7 +106,7 @@ public class UpdateComponentBiPacket implements SimplePacket {
 
     public void handleServer(Player player) {
         var world = player.level();
-        if(!PacketChecks.canEdit(player, pos))
+        if(!propertyId.equals(PotentiometerComponent.VALUE.id()) || !PacketChecks.canEdit(player, pos))
             return;
         handle(world);
     }

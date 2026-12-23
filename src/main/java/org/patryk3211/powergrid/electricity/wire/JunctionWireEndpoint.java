@@ -144,6 +144,7 @@ public class JunctionWireEndpoint implements IWireEndpoint {
         if(!(entity instanceof BlockWireEntity))
             throw new IllegalArgumentException("Wire junction must receive block wire entities");
         var entry = getNode(entity.level(), this.id, false, this);
+        entry.holders.removeIf(holder -> holder != entity && holder.isRemoved() && holder.getUUID().equals(entity.getUUID()));
         entry.holders.add(entity);
     }
 
@@ -155,6 +156,8 @@ public class JunctionWireEndpoint implements IWireEndpoint {
         entry.holders.remove(entity);
         if(entry.holders.size() == 2) {
             if(entity.level().isClientSide())
+                return;
+            if(entry.holders.stream().anyMatch(holder -> holder.level().getEntity(holder.getId()) != holder))
                 return;
             // Two holders remaining, we can merge them.
             entry.lock();

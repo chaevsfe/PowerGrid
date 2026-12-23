@@ -100,16 +100,16 @@ public class ComponentRegistry {
                 .lookupOrThrow(ComponentRegistry.ITEM_REGISTRY_KEY);
         for(var entry : registry.entrySet()) {
             if(entry.getValue().item() == item)
-                return get(remapId(entry.getKey().identifier()));
+                return get(entry.getKey().identifier());
             var tag = entry.getValue().tag();
             if(tag.isPresent() && item.builtInRegistryHolder().is(tag.get()))
-                return get(remapId(entry.getKey().identifier()));
+                return get(entry.getKey().identifier());
         }
         return null;
     }
 
     @NotNull
-    private static Identifier remapId(Identifier id) {
+    public static Identifier remapId(Identifier id) {
         if ("powergrid:electron_tube".equals(id.toString()))
             return PowerGrid.asResource("triode");
         return id;
@@ -130,6 +130,6 @@ public class ComponentRegistry {
 
     @NotNull
     public static Component get(@NotNull Identifier id) {
-        return Objects.requireNonNull(REGISTRY.getValue(id), "This id doesn't exist");
+        return Objects.requireNonNull(REGISTRY.getValue(remapId(id)), "This id doesn't exist");
     }
 }

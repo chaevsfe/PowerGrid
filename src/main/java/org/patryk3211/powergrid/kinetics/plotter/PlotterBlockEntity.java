@@ -142,8 +142,8 @@ public class PlotterBlockEntity extends ElectricKineticBlockEntity implements IH
     protected void read(ValueInput compound, boolean clientPacket) {
         super.read(compound, clientPacket);
         var samples = compound.listOrEmpty("Samples", Codec.FLOAT).stream().toList();
-        sampleBuffer = new float[samples.size()];
-        for(int i = 0; i < sampleBuffer.length; ++i) {
+        sampleBuffer = new float[samples.isEmpty() ? 40 : samples.size()];
+        for(int i = 0; i < samples.size(); ++i) {
             sampleBuffer[i] = samples.get(i);
         }
         head = compound.getIntOr("Head", 0);

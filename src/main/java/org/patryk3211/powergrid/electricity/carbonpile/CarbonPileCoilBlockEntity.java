@@ -116,6 +116,7 @@ public class CarbonPileCoilBlockEntity extends ElectricBlockEntity implements IH
 
     public void pileChanged() {
         assert level != null;
+        var previousResistance = baseResistance;
         baseResistance = 0;
         var pos = worldPosition.above();
         BlockState state;
@@ -126,7 +127,9 @@ public class CarbonPileCoilBlockEntity extends ElectricBlockEntity implements IH
         if(baseResistance == 0) {
             pile.setState(false);
         }
-        trim = 1.0f;
+        if(baseResistance != previousResistance) {
+            trim = 1.0f;
+        }
         refreshResistance();
         notifyUpdate();
     }

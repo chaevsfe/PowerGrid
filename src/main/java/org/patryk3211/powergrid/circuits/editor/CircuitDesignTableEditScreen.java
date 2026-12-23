@@ -149,6 +149,7 @@ public class CircuitDesignTableEditScreen<T extends CircuitEditMenu<?>> extends 
     }
 
     public void save() {
+        propertiesWidget.acceptInputs();
         ModdedPackets.sendToServer(new SaveSchematicC2SPacket(menu.contentHolder, nameField.getValue(), schematic));
         if(menu.contentHolder instanceof CircuitDesignTableBlockEntity table) {
             menu.contentHolder.setSchematic(schematic);

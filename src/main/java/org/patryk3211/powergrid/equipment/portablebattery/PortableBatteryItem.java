@@ -136,6 +136,8 @@ public class PortableBatteryItem extends Item implements IHaveElectricProperties
         try (Transaction simulation = Transaction.openOuter()) {
             energyDrain = heldEnergy.insert(maxEnergyDrain, simulation);
         }
+        if (!player.getAbilities().instabuild)
+            energyDrain = Math.min(energyDrain, BatteryUtils.getCurrentCharge(batteryStack));
         if (energyDrain <= 0) return;
 
         float available = BatteryUtils.drawEnergy(player, (int) Math.min(energyDrain, Integer.MAX_VALUE));

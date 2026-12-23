@@ -52,7 +52,7 @@ public class ContactorBlockEntity extends ElectricBlockEntity {
     private int settleTicks;
 
     private boolean state;
-    private final Set<ContactorBlockEntity> external = new HashSet<>();
+    private final Set<BlockPos> external = new HashSet<>();
 
     public ContactorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -69,19 +69,21 @@ public class ContactorBlockEntity extends ElectricBlockEntity {
         electricBehaviour.reducedSync();
     }
 
-    private void checkPos(BlockPos pos, boolean newState, List<BlockPos> checkQueue) {
+    private List<ContactorBlockEntity> loadedRow() {
         assert level != null;
-        if(pos.equals(worldPosition))
-            return;
-        level.getBlockEntity(pos, ModdedBlockEntities.CONTACTOR.get())
-                .ifPresent(be -> {
-                    if(newState) {
-                        be.addExternal(this);
-                    } else {
-                        be.removeExternal(this);
-                    }
-                    checkQueue.add(pos);
-                });
+        var axis = getBlockState().getValue(ContactorBlock.HORIZONTAL_AXIS) == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
+        var row = new ArrayList<ContactorBlockEntity>();
+        for(int step = 1; step >= -1; step -= 2) {
+            var pos = worldPosition.relative(axis, step);
+            while(level.isLoaded(pos)) {
+                var contactor = level.getBlockEntity(pos, ModdedBlockEntities.CONTACTOR.get());
+                if(contactor.isEmpty())
+                    break;
+                row.add(contactor.get());
+                pos = pos.relative(axis, step);
+            }
+        }
+        return row;
     }
 
     private void setState(boolean newState) {
@@ -105,24 +107,12 @@ public class ContactorBlockEntity extends ElectricBlockEntity {
                 }
             }
 
-            var checkQueue = new ArrayList<BlockPos>();
-            checkQueue.add(worldPosition);
-            var checkedSet = new HashSet<BlockPos>();
-            var axis = getBlockState().getValue(ContactorBlock.HORIZONTAL_AXIS);
-            if (axis == Direction.Axis.X) {
-                axis = Direction.Axis.Z;
-            } else if (axis == Direction.Axis.Z) {
-                axis = Direction.Axis.X;
-            }
-
-            while (!checkQueue.isEmpty()) {
-                var checkPos = checkQueue.remove(0);
-                if (!checkedSet.add(checkPos))
-                    continue;
-                var pos1 = checkPos.relative(axis, 1);
-                checkPos(pos1, newState, checkQueue);
-                var pos2 = checkPos.relative(axis, -1);
-                checkPos(pos2, newState, checkQueue);
+            for(var contactor : loadedRow()) {
+                if(newState) {
+                    contactor.addExternal(this);
+                } else {
+                    contactor.removeExternal(this);
+                }
             }
         }
         setChanged();
@@ -130,7 +120,7 @@ public class ContactorBlockEntity extends ElectricBlockEntity {
     }
 
     private void addExternal(ContactorBlockEntity be) {
-        external.add(be);
+        external.add(be.getBlockPos());
         if(!state) {
             if(switch1 == null) {
                 electricBehaviour.rebuildCircuit(true);
@@ -144,7 +134,7 @@ public class ContactorBlockEntity extends ElectricBlockEntity {
     }
 
     private void removeExternal(ContactorBlockEntity be) {
-        external.remove(be);
+        external.remove(be.getBlockPos());
         if(external.isEmpty() && !state && switch1 != null) {
             switch1.setState(false);
             switch2.setState(false);
@@ -163,6 +153,12 @@ public class ContactorBlockEntity extends ElectricBlockEntity {
         var state = this.state;
         this.state = false;
         setState(state);
+        if(!level.isClientSide()) {
+            for(var contactor : loadedRow()) {
+                if(contactor.state)
+                    addExternal(contactor);
+            }
+        }
     }
 
     @Override

@@ -17,6 +17,7 @@
 package org.patryk3211.powergrid.equipment.zapper;
 
 import com.zurrtum.create.content.equipment.zapper.ShootableGadgetItemMethods;
+import com.zurrtum.create.foundation.item.SwingControlItem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -51,7 +52,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.function.Consumer;
 import net.minecraft.world.InteractionResult;
 
-public class ElectroZapperItem extends ProjectileWeaponItem {
+public class ElectroZapperItem extends ProjectileWeaponItem implements SwingControlItem {
     public static final int MAX_DAMAGE = 50;
 
     public ElectroZapperItem(Properties settings) {
@@ -161,7 +162,8 @@ public class ElectroZapperItem extends ProjectileWeaponItem {
         super.appendHoverText(stack, context, display, tooltip, flag);
     }
 
-    public boolean onEntitySwing(ItemStack itemStack, LivingEntity livingEntity) {
+    @Override
+    public boolean onEntitySwing(ItemStack itemStack, LivingEntity livingEntity, InteractionHand hand) {
         return true;
     }
 

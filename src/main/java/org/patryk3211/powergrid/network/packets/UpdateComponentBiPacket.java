@@ -27,6 +27,7 @@ import net.minecraft.world.level.Level;
 import org.patryk3211.powergrid.circuits.circuitboard.CircuitBoardBlockEntity;
 import org.patryk3211.powergrid.circuits.components.properties.ComponentProperty;
 import org.patryk3211.powergrid.circuits.schematic.PlacedComponent;
+import org.patryk3211.powergrid.circuits.components.PotentiometerComponent;
 import org.patryk3211.powergrid.collections.ModdedBlockEntities;
 import org.patryk3211.powergrid.network.C2SPacket;
 import org.patryk3211.powergrid.network.S2CPacket;
@@ -96,7 +97,7 @@ public class UpdateComponentBiPacket implements S2CPacket, C2SPacket {
     @Override
     public void handle(ServerPlayer player) {
         var world = player.level();
-        if(!C2SPacket.canEdit(player, pos))
+        if(!propertyId.equals(PotentiometerComponent.VALUE.id()) || !C2SPacket.canEdit(player, pos))
             return;
         handle(world);
     }

@@ -146,6 +146,8 @@ public class StringLightCordEntity extends CordEntity {
 
     @Override
     public void makeWire() {
+        dropWire();
+
         // Cannot make a wire unless both endpoints are valid.
         if(endpoint1 == null || endpoint2 == null)
             return;

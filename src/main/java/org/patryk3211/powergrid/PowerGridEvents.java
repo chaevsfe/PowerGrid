@@ -55,6 +55,7 @@ public class PowerGridEvents {
 		ServerTickEvents.END_SERVER_TICK.register(EntityWireInteraction::postTick);
 		ServerLevelEvents.UNLOAD.register((server, level) -> {
 			PENDING_CHUNK_STATUS.remove(level);
+			EntityWireInteraction.unloadWorld(level);
 			GlobalElectricNetworks.unloadWorld(level);
 		});
 		CommandRegistrationCallback.EVENT.register(ModdedCommands::register);

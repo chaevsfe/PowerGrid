@@ -20,8 +20,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.electricity.wire.JunctionWireEndpoint;
 import org.patryk3211.powergrid.utility.ClientSideAccess;
+import org.patryk3211.powergrid.utility.LevelKind;
 
 @Environment(EnvType.CLIENT)
 public class ClientElectricNetwork extends GlobalElectricNetworks {
@@ -44,5 +47,14 @@ public class ClientElectricNetwork extends GlobalElectricNetworks {
             lastLevel = null;
         worldNetworks.remove(world);
         JunctionWireEndpoint.unloadWorld(world);
+    }
+
+    public static void unloadStaleWorlds(@Nullable Level current) {
+        for(var world : worldNetworks.keySet()) {
+            if(world == current || !LevelKind.isRealClient(world))
+                continue;
+            worldNetworks.remove(world);
+            JunctionWireEndpoint.unloadWorld(world);
+        }
     }
 }

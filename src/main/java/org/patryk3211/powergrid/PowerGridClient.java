@@ -21,12 +21,15 @@ import org.patryk3211.powergrid.compat.viewer.TallBlockRenderer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.loader.api.FabricLoader;
+import com.zurrtum.create.client.AllExtensions;
 import com.zurrtum.create.client.ponder.api.level.PonderLevel;
 import com.zurrtum.create.client.ponder.foundation.PonderIndex;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
 import org.patryk3211.powergrid.collections.ModdedClientBehaviours;
 import org.patryk3211.powergrid.collections.ModdedEntityRenders;
 import org.patryk3211.powergrid.collections.ModdedItemModels;
+import org.patryk3211.powergrid.collections.ModdedItems;
 import org.patryk3211.powergrid.collections.ModdedMenuScreens;
 import org.patryk3211.powergrid.collections.ModdedModels;
 import org.patryk3211.powergrid.collections.ModdedParticleProviders;
@@ -69,6 +72,7 @@ public class PowerGridClient {
 		ModdedDisplaySourceRenders.register();
 		PowerGridTooltipModifiers.register();
 		BatteryArmorRenderer.register();
+		AllExtensions.ARM_POSE.put(ModdedItems.ELECTROZAPPER.get(), HumanoidModel.ArmPose.CROSSBOW_HOLD);
 		TransformerWindingInteraction.setOpener((block, hand, turns, cap) ->
 				TransformerWindingScreen.beginInteraction(() -> new TransformerWindingScreen(block, hand, turns, cap)));
 		PlacementOverlay.init();

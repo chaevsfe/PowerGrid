@@ -309,9 +309,7 @@
     "sounds": [
       {
         "type": "event",
-        "name": "minecraft:entity.firework_rocket.blast",
-        "volume": 0.35,
-        "pitch": 1.85
+        "name": "minecraft:entity.firework_rocket.blast"
       }
     ],
     "subtitle": "powergrid.subtitle.thyratron_fire"

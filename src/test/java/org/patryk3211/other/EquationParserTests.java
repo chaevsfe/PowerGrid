@@ -63,6 +63,24 @@ public class EquationParserTests {
     }
 
     @Test
+    void bracketedTerms() {
+        var expr1 = Expression.parse("(x-4)*(10/16)");
+        Assertions.assertEquals(0.625, expr1.eval(5), 1e-6, "Expression evaluated to an incorrect value");
+
+        var expr2 = Expression.parse("(x+1)*(x+2)");
+        Assertions.assertEquals(42, expr2.eval(5), 1e-6, "Expression evaluated to an incorrect value");
+
+        var expr3 = Expression.parse("(x)+(x)");
+        Assertions.assertEquals(10, expr3.eval(5), 1e-6, "Expression evaluated to an incorrect value");
+
+        var expr4 = Expression.parse("((x + 1))");
+        Assertions.assertEquals(6, expr4.eval(5), 1e-6, "Expression evaluated to an incorrect value");
+
+        Assertions.assertTrue(Expression.tryParse("()").isEmpty(), "An empty expression must be refused");
+        Assertions.assertTrue(Expression.tryParse("(x").isEmpty(), "An unclosed bracket must be refused");
+    }
+
+    @Test
     void functionParsing() {
         var expr1 = Expression.parse("2 * sqrt(x) * x");
         Assertions.assertEquals(2 * Math.sqrt(5) * 5, expr1.eval(5), 1e-3, "Expression evaluated to an incorrect value");

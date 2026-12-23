@@ -130,7 +130,7 @@ public class CircuitBoardModel extends WrapperBlockStateModel {
                 cache = new CircuitBoardModelQuads();
                 circuit.quads = cache;
             } else {
-                var cached = cache.getParts(state);
+                var cached = cache.getParts(this, state);
                 if(cached != null) {
                     parts.addAll(cached);
                     return;
@@ -165,7 +165,7 @@ public class CircuitBoardModel extends WrapperBlockStateModel {
             rotated.add(rotatePart(part, angleX, angleY));
 
         if(cache != null)
-            cache.putParts(state, rotated);
+            cache.putParts(this, state, rotated);
         parts.addAll(rotated);
     }
 

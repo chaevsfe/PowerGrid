@@ -26,17 +26,19 @@ import java.util.List;
 
 @Environment(EnvType.CLIENT)
 public class CircuitBoardModelQuads {
+    private CircuitBoardModel model;
     private BlockState state;
     private List<BlockStateModelPart> parts;
 
     @Nullable
-    public List<BlockStateModelPart> getParts(BlockState state) {
-        if(this.state != state)
+    public List<BlockStateModelPart> getParts(CircuitBoardModel model, BlockState state) {
+        if(this.model != model || this.state != state)
             return null;
         return parts;
     }
 
-    public void putParts(BlockState state, List<BlockStateModelPart> parts) {
+    public void putParts(CircuitBoardModel model, BlockState state, List<BlockStateModelPart> parts) {
+        this.model = model;
         this.state = state;
         this.parts = parts;
     }

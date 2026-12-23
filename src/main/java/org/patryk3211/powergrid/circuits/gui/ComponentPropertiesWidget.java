@@ -117,8 +117,10 @@ public class ComponentPropertiesWidget extends AbstractSimiWidget {
                 y += 20;
             }
             propertyCount = propertyWidgets.size();
+            setHeight(Math.max(DEFAULT_SIZE, 22 + propertyCount * 20));
         } else {
             setWidth(120);
+            setHeight(DEFAULT_SIZE);
             setX(right - 120);
             propertyCount = 0;
         }

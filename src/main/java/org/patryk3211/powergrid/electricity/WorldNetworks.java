@@ -900,6 +900,22 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
         }
     }
 
+    public boolean hasUnloadedWires(IWireEndpoint endpoint) {
+        if(!(world instanceof ServerLevel serverWorld))
+            return false;
+        var parts = partNodeMap.get(endpoint.getNode(world));
+        if(parts == null)
+            return false;
+        for(var part : parts) {
+            if(part.owner != null || part.persistentOwnerId.getEntity(serverWorld) != null)
+                continue;
+            var chunk = part.lastKnownChunk;
+            if(!world.hasChunk(chunk.x, chunk.z) || !serverWorld.areEntitiesLoaded(chunk.toLong()))
+                return true;
+        }
+        return false;
+    }
+
     public void nodeHolderRemoved(@NotNull OwnedFloatingNode ownedNode) {
         // Connections should already be broken by endpoint removal stuff.
         var parts = partNodeMap.remove(ownedNode);

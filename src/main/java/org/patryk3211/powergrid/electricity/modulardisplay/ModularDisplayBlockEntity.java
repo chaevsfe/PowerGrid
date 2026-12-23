@@ -1,6 +1,7 @@
 package org.patryk3211.powergrid.electricity.modulardisplay;
 
 import com.simibubi.create.AllItems;
+import com.simibubi.create.content.schematics.requirement.ItemRequirement;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
 import net.fabricmc.api.EnvType;
@@ -235,6 +236,18 @@ public class ModularDisplayBlockEntity extends ElectricBlockEntity{
         }
         tag.put("slots", slotList);
         tag.putIntArray("rbp", rbp);
+    }
+
+    @Override
+    public ItemRequirement getRequiredItems(BlockState state) {
+        int count = 0;
+        for (IDisplayModule module : modules) {
+            if (module != null) count++;
+        }
+        ItemRequirement requirement = super.getRequiredItems(state);
+        if (count == 0) return requirement;
+        return requirement.union(new ItemRequirement(ItemRequirement.ItemUseType.CONSUME,
+                new ItemStack(ModdedItems.DISPLAY_MODULE.get(), count)));
     }
 
     @Override

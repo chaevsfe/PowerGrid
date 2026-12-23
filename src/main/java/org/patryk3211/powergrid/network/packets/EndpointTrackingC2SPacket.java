@@ -16,7 +16,9 @@
  */
 package org.patryk3211.powergrid.network.packets;
 
+import net.minecraft.core.SectionPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.LevelAccessor;
@@ -72,8 +74,10 @@ public class EndpointTrackingC2SPacket implements C2SPacket {
         var pos = endpoint.getExactPosition(level);
         if(pos == null)
             return false;
-        var range = (level.getServer().getPlayerList().getViewDistance() + 1) * 16.0;
-        return player.distanceToSqr(pos) <= range * range;
+        var viewDistance = level.getServer().getPlayerList().getViewDistance();
+        return ChunkTrackingView.isWithinDistance(
+                SectionPos.blockToSectionCoord(player.getX()), SectionPos.blockToSectionCoord(player.getZ()), viewDistance,
+                SectionPos.blockToSectionCoord(pos.x), SectionPos.blockToSectionCoord(pos.z), true);
     }
 
     private static boolean positionLoaded(IWireEndpoint endpoint, ServerLevel level) {

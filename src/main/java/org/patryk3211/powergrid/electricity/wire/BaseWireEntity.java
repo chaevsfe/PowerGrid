@@ -558,12 +558,11 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
 
     public abstract void unloaded();
 
-    public static void entityUnload(Entity entity, ServerLevel world) {
-        if(entity instanceof BaseWireEntity wire) {
-            if(!wire.isRemoved())
-                wire.redeferEndpoints();
-            wire.unloaded();
-        }
+    @Override
+    public void onRemoval(@NotNull RemovalReason reason) {
+        super.onRemoval(reason);
+        if(!level().isClientSide())
+            unloaded();
     }
 
     @Override

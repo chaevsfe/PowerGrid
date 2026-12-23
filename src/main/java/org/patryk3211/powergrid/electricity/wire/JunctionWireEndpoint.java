@@ -202,8 +202,8 @@ public class JunctionWireEndpoint implements IWireEndpoint {
             if(target.segments.isEmpty()) {
                 target.dropWire();
                 if(source.segments.isEmpty()) {
-                    source.dropWire();
-                    source.discard();
+                    source.kill();
+                    target.kill();
                 } else {
                     if(flipped) {
                         source.setEndpoint2(target.getEndpoint1());
@@ -211,8 +211,8 @@ public class JunctionWireEndpoint implements IWireEndpoint {
                         source.setEndpoint1(target.getEndpoint1());
                     }
                     source.incrementWireCount(target.getWireCount());
+                    target.discard();
                 }
-                target.discard();
             } else {
                 int lastIndex = target.segments.size() - 1;
                 var last = target.segments.get(lastIndex);

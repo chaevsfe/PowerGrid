@@ -92,10 +92,10 @@ public class CustomDisplayScreen extends AbstractSimiContainerScreen<CustomDispl
         saveBtn.withCallback(this::onClose);
 
         equationField = new EditBox(font, leftPos + 42, topPos + 31, 114, 9, CommonComponents.EMPTY);
+        equationField.setMaxLength(100);
         equationField.setValue(menu.expression);
         equationField.setTextColor(-1);
         equationField.setBordered(false);
-        equationField.setMaxLength(100);
         equationField.setEditable(true);
         equationField.setResponder(str -> menu.expression = str);
 

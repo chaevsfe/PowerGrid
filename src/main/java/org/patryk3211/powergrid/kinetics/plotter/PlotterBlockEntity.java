@@ -134,8 +134,8 @@ public class PlotterBlockEntity extends ElectricKineticBlockEntity {
     protected void read(CompoundTag compound, boolean clientPacket) {
         super.read(compound, clientPacket);
         var samples = compound.getList("Samples", Tag.TAG_FLOAT);
-        sampleBuffer = new float[samples.size()];
-        for(int i = 0; i < sampleBuffer.length; ++i) {
+        sampleBuffer = new float[samples.isEmpty() ? 40 : samples.size()];
+        for(int i = 0; i < samples.size(); ++i) {
             sampleBuffer[i] = samples.getFloat(i);
         }
         head = compound.getInt("Head");

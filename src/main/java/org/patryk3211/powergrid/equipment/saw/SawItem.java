@@ -71,7 +71,7 @@ public class SawItem extends AxeItem {
                 Optional<AbstractBlockBreakQueue> dynamicTree = TreeCutter.findDynamicTree(state.getBlock(), pos);
                 if (dynamicTree.isPresent()) {
                     dynamicTree.get().destroyBlocks(level, null, (pos1, stack1) -> dropTreeItem(level, pos1, stack1));
-                } else {
+                } else if(TreeCutter.isLog(state) || TreeCutter.isRoot(state) || TreeCutter.isVerticalPlant(state) || TreeCutter.isChorus(state)) {
                     TreeCutter.findTree(level, pos, state).destroyBlocks(level, null, (pos1, stack1) -> dropTreeItem(level, pos1, stack1));
                 }
             }

@@ -45,6 +45,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.PowerGrid;
 import org.patryk3211.powergrid.collections.*;
+import org.patryk3211.powergrid.electricity.GlobalElectricNetworks;
 import org.patryk3211.powergrid.electricity.base.ThermalBehaviour;
 import org.patryk3211.powergrid.electricity.sim.DebugItem;
 import org.patryk3211.powergrid.electricity.wire.registry.WireItemEntry;
@@ -207,8 +208,10 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
     public void setEndpoint1(IWireEndpoint endpoint) {
         assert endpoint == null || endpoint.canAcceptType(this.getClass()) : "Endpoint doesn't accept this entity type";
         if(endpoint1 != endpoint) {
-            if(endpoint1 != null)
+            if(endpoint1 != null) {
+                dropWaitingParts();
                 endpoint1.removeWireEntity(this);
+            }
             var world = level();
             if(endpoint != null) {
                 if(endpoint.type() == WireEndpointType.DEFERRED_JUNCTION)
@@ -230,8 +233,10 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
     public void setEndpoint2(IWireEndpoint endpoint) {
         assert endpoint == null || endpoint.canAcceptType(this.getClass()) : "Endpoint doesn't accept this entity type";
         if(endpoint2 != endpoint) {
-            if(endpoint2 != null)
+            if(endpoint2 != null) {
+                dropWaitingParts();
                 endpoint2.removeWireEntity(this);
+            }
             var world = level();
             if(endpoint != null) {
                 if(endpoint.type() == WireEndpointType.DEFERRED_JUNCTION)
@@ -396,6 +401,11 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
     public abstract void makeWire();
     public abstract void dropWire();
 
+    private void dropWaitingParts() {
+        if(!level().isClientSide())
+            GlobalElectricNetworks.getWorldNetworks(level()).dropWaitingParts(getUUID());
+    }
+
     public boolean isConnectedTo(BlockPos pos, int terminal) {
         var testPoint = new BlockWireEndpoint(pos, terminal);
         return testPoint.equals(endpoint1) || testPoint.equals(endpoint2);
@@ -425,6 +435,7 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
         super.remove(reason);
         if(reason.shouldDestroy()) {
             dropWire();
+            dropWaitingParts();
             if(endpoint1 != null)
                 endpoint1.removeWireEntity(this);
             if(endpoint2 != null)

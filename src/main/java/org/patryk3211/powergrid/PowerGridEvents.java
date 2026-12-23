@@ -4,7 +4,6 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -28,7 +27,6 @@ import org.patryk3211.powergrid.collections.ModdedCommands;
 import org.patryk3211.powergrid.collections.ModdedConfigs;
 import org.patryk3211.powergrid.electricity.GlobalElectricNetworks;
 import org.patryk3211.powergrid.electricity.base.ElectricBehaviour;
-import org.patryk3211.powergrid.electricity.wire.BaseWireEntity;
 import org.patryk3211.powergrid.electricity.wire.EntityWireInteraction;
 import org.patryk3211.powergrid.electricity.wire.WireItem;
 import org.patryk3211.powergrid.equipment.portablebattery.PortableBatteryItem;
@@ -66,7 +64,6 @@ public class PowerGridEvents {
 				GlobalElectricNetworks.dropTrackers(player, origin.dimension()));
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> WireItem.useOn(player, hand, hit.getBlockPos(), hit.getDirection()));
 		UseItemCallback.EVENT.register((player, level, hand) -> WireItem.use(player, hand));
-		ServerEntityEvents.ENTITY_UNLOAD.register(BaseWireEntity::entityUnload);
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, newlyGenerated) -> chunkLoad(level, chunk.getPos()));
 		ServerChunkEvents.FULL_CHUNK_STATUS_CHANGE.register(PowerGridEvents::chunkStatusChange);
 	}

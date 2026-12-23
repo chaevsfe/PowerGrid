@@ -128,8 +128,10 @@ public class ElectricBehaviour extends BlockEntityBehaviour implements ISynchron
                 var endpoint = entry.getKey();
                 if (endpoint.getTerminal() < externalNodes.size() && externalNodes.get(endpoint.getTerminal()) != null) {
                     // Rewire
-                    for (var entity : entry.getValue())
+                    for (var entity : entry.getValue()) {
                         entity.makeWire();
+                        entity.deferUnavailableEndpoints();
+                    }
                     continue;
                 }
                 var connCopy = List.copyOf(entry.getValue());

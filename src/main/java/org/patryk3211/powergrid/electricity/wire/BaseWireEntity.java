@@ -533,6 +533,13 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
         deferTicks = 3;
     }
 
+    public void deferUnavailableEndpoints() {
+        if(endpoint1 != null && !endpoint1.isValid(level()))
+            deferEndpointResolution |= 1;
+        if(endpoint2 != null && !endpoint2.isValid(level()))
+            deferEndpointResolution |= 2;
+    }
+
     public abstract void unloaded();
 
     @Override

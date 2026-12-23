@@ -238,6 +238,13 @@ public class CircuitDesignTableLoadScreen extends AbstractSimiContainerScreen<Ci
     }
 
     @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if(getChildAt(mouseX, mouseY).filter(child -> child.mouseScrolled(mouseX, mouseY, scrollX, scrollY)).isPresent())
+            return true;
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    @Override
     public boolean keyPressed(KeyEvent event) {
         var result = super.keyPressed(event);
         if(getFocused() == fileNameInput)

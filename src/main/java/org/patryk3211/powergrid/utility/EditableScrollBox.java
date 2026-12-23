@@ -106,7 +106,7 @@ public class EditableScrollBox extends EditBox {
                 Minecraft.getInstance()
                         .getSoundManager()
                         .play(SimpleSoundInstance.forUI(AllSoundEvents.SCROLL_VALUE.getMainEvent(),
-                                1.5f + 0.1f * (selectedIndex) / (options.size() - 1)));
+                                1.5f + 0.1f * (selectedIndex) / Math.max(1, options.size() - 1)));
             soundPlayed = true;
             onChanged();
         }

@@ -17,13 +17,19 @@
 package org.patryk3211.powergrid.client.valuebox;
 
 import com.zurrtum.create.AllItems;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.INamedIconOptions;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
 import com.zurrtum.create.client.foundation.gui.AllIcons;
+import com.zurrtum.create.infrastructure.packet.c2s.ValueSettingsPacket;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.BlockHitResult;
 import org.patryk3211.powergrid.collections.ModIcons;
 import org.patryk3211.powergrid.electricity.modulardisplay.DisplayModuleType;
 import org.patryk3211.powergrid.electricity.modulardisplay.ModularDisplayBlockEntity;
@@ -85,6 +91,13 @@ public class ModdedOptionBehaviours {
             super(DisplayModuleIcon.class, type -> DisplayModuleIcon.values()[type.ordinal()],
                     Lang.translateDirect("devices.modular_display.module_type"), be,
                     new ModularDisplayBoxTransform(be));
+        }
+
+        @Override
+        public ValueSettingsBoard createBoard(Player player, BlockHitResult hitResult) {
+            Minecraft.getInstance().getConnection().send(new ValueSettingsPacket(getPos(), 0, 0, InteractionHand.MAIN_HAND,
+                    hitResult, hitResult.getDirection(), false, netId()));
+            return super.createBoard(player, hitResult);
         }
 
         @Override

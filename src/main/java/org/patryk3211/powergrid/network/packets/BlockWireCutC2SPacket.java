@@ -66,8 +66,10 @@ public class BlockWireCutC2SPacket implements C2SPacket {
     }
 
     private static BlockWireEntity spawnWire2(BlockWireEntity wire1, Vec3 start, int wireCount, List<BlockWireEntity.Point> segments) {
-        if(start == null || segments.isEmpty())
+        if(start == null || segments.isEmpty()) {
+            wire1.setEndpoint2(null);
             return null;
+        }
         var entity = BlockWireEntity.create(wire1.level(), start, new ItemStack(wire1.getItem(), wireCount), segments);
         ((ServerLevel) wire1.level()).addFreshEntityWithPassengers(entity);
         entity.setEndpoint2(wire1.getEndpoint2());

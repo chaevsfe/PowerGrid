@@ -70,17 +70,27 @@ public class IncompleteCircuitItem extends Item {
 
     private static boolean insertComponent(Level level, CompoundTag assemblyTag, ItemStack component) {
         var missingComponents = assemblyTag.getCompoundOrEmpty("Missing");
+        for(var key : List.copyOf(missingComponents.keySet())) {
+            var id = Identifier.tryParse(key);
+            if(id == null)
+                continue;
+            var current = ComponentRegistry.remapId(id).toString();
+            if(current.equals(key))
+                continue;
+            missingComponents.putInt(current, missingComponents.getIntOr(current, 0) + missingComponents.getIntOr(key, 0));
+            missingComponents.remove(key);
+        }
         var location = ComponentRegistry.getComponentId(level, component);
         if(location == null)
             return false;
-        var id = location.toString();
-        if(!missingComponents.contains(id))
+        var componentId = location.toString();
+        if(!missingComponents.contains(componentId))
             return false;
-        int missingAmount = missingComponents.getIntOr(id, 0);
+        int missingAmount = missingComponents.getIntOr(componentId, 0);
         if(--missingAmount <= 0) {
-            missingComponents.remove(id);
+            missingComponents.remove(componentId);
         } else {
-            missingComponents.putInt(id, missingAmount);
+            missingComponents.putInt(componentId, missingAmount);
         }
         assemblyTag.putInt("Inserted", assemblyTag.getIntOr("Inserted", 0) + 1);
         return true;

@@ -78,10 +78,7 @@ public class ComponentPropertiesWidget extends AbstractSimiWidget {
     public void setComponent(@Nullable PlacedComponent component, Runnable changeMadeCallback) {
         this.component = component;
 
-        // Accept inputs on all property widgets
-        for(var widget : propertyWidgets) {
-            widget.setFocused(false);
-        }
+        acceptInputs();
 
         propertyWidgets.clear();
         if(component != null) {
@@ -125,6 +122,19 @@ public class ComponentPropertiesWidget extends AbstractSimiWidget {
             setX(right - 120);
             propertyCount = 0;
         }
+    }
+
+    public void acceptInputs() {
+        for(var widget : propertyWidgets) {
+            widget.setFocused(false);
+        }
+    }
+
+    @Override
+    public void setFocused(boolean focused) {
+        super.setFocused(focused);
+        if(!focused)
+            acceptInputs();
     }
 
     public Rect2i getArea() {

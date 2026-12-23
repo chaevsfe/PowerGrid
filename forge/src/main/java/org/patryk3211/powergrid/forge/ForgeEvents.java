@@ -15,25 +15,15 @@
  */
 package org.patryk3211.powergrid.forge;
 
-import net.minecraft.server.level.ServerLevel;
-import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.event.level.ChunkTicketLevelUpdatedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.patryk3211.powergrid.electricity.GlobalElectricNetworks;
 import org.patryk3211.powergrid.electricity.base.ElectricBehaviour;
-import org.patryk3211.powergrid.electricity.wire.BaseWireEntity;
 import org.patryk3211.powergrid.equipment.drill.DrillItem;
 
 public class ForgeEvents {
-    @SubscribeEvent
-    public static void entityUnloadEvent(EntityLeaveLevelEvent event) {
-        if(event.getLevel() instanceof ServerLevel world) {
-            BaseWireEntity.entityUnload(event.getEntity(), world);
-        }
-    }
-
     @SubscribeEvent
     public static void chunkTicketUpdate(ChunkTicketLevelUpdatedEvent event) {
         if(event.getChunkHolder() == null)

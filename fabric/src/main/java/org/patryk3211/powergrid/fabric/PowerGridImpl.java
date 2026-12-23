@@ -29,7 +29,6 @@ import net.createmod.catnip.lang.FontHelper;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
 import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
@@ -57,7 +56,6 @@ import org.patryk3211.powergrid.electricity.febridge.FEInverterBlockEntity;
 import org.patryk3211.powergrid.electricity.febridge.fabric.FEInverterBlockEntityImpl;
 import org.patryk3211.powergrid.electricity.solarpanel.registry.SolarBiomeEntry;
 import org.patryk3211.powergrid.electricity.solarpanel.registry.SolarBiomeRegistry;
-import org.patryk3211.powergrid.electricity.wire.BaseWireEntity;
 import org.patryk3211.powergrid.electricity.wire.registry.WireItemEntry;
 import org.patryk3211.powergrid.electricity.wire.registry.WireRegistry;
 import org.patryk3211.powergrid.kinetics.punchcard.PunchCardMenu;
@@ -102,7 +100,6 @@ public class PowerGridImpl implements ModInitializer {
         PowerGrid.REGISTRATE.addLang("itemGroup", PowerGrid.asResource("main"), "Power Grid");
 
         // Register platform events
-        ServerEntityEvents.ENTITY_UNLOAD.register(BaseWireEntity::entityUnload);
         ServerChunkEvents.CHUNK_LOAD.register(PowerGridImpl::chunkLoad);
         CommandRegistrationEvent.EVENT.register(ModdedCommands::register);
     }

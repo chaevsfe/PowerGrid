@@ -27,7 +27,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -39,6 +38,7 @@ import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.entity.EntityInLevelCallback;
 import net.minecraft.world.level.material.PushReaction;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -524,11 +524,10 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
 
     public abstract void unloaded();
 
-    public static void entityUnload(Entity entity, ServerLevel world) {
-        if(entity instanceof BaseWireEntity wire) {
-            if(!wire.isRemoved())
-                wire.redeferEndpoints();
-            wire.unloaded();
-        }
+    @Override
+    public void setLevelCallback(EntityInLevelCallback callback) {
+        super.setLevelCallback(callback);
+        if(isRemoved() && !level().isClientSide)
+            unloaded();
     }
 }

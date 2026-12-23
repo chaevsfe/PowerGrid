@@ -191,6 +191,11 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
     public void tick() {
         super.tick();
         var world = level();
+        if(segments.isEmpty()) {
+            if(!world.isClientSide && (endpoint1 == null || endpoint2 == null))
+                kill();
+            return;
+        }
         var temperature = getTemperature();
 
         var pos = position();
@@ -313,6 +318,19 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
     @Override
     public void endpointRemoved(IWireEndpoint endpoint) {
         // TODO: Remove unsupported segments up to the first supported one.
+        if(segments.size() <= 1) {
+            if(endpoint.equals(getEndpoint2())) {
+                setPos(endPosition());
+                setEndpoint2(null);
+            } else if(endpoint.equals(getEndpoint1())) {
+                setEndpoint1(null);
+            } else {
+                return;
+            }
+            segments.clear();
+            bakeBoundingBoxes();
+            return;
+        }
         Point removedSegment;
         if(endpoint.equals(getEndpoint2())) {
             removedSegment = segments.remove(segments.size() - 1);

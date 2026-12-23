@@ -199,6 +199,8 @@ public class ModularDisplayBlockEntity extends ElectricBlockEntity{
     }
 
     public void setColor(int slotIndex, DyeColor color) {
+        if (slotIndex < 0 || slotIndex >= SLOT_COUNT || modules[slotIndex] == null) return;
+
         modules[slotIndex] = modules[slotIndex].withColor(color);
         markUpdated();
     }

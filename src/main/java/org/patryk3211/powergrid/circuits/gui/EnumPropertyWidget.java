@@ -46,7 +46,7 @@ public class EnumPropertyWidget<T extends Enum<?>, P extends PropertyEntry<T>> e
     private final Label widgetLabel;
     private List<T> values;
 
-    public EnumPropertyWidget(Font textRenderer, int x, int y, P property, Class<T> clazz) {
+    public EnumPropertyWidget(Font textRenderer, int x, int y, P property, Class<T> clazz, Runnable changeMadeCallback) {
         super(textRenderer, x, y, property);
         widget = new SelectionScrollInput(x + 4, y + 1, 52, 18) {
             @Override
@@ -79,7 +79,10 @@ public class EnumPropertyWidget<T extends Enum<?>, P extends PropertyEntry<T>> e
         }
 
         widget.forOptions(options);
-        widget.calling(i -> property.setValueRaw(values.get(i)));
+        widget.calling(i -> {
+            property.setValueRaw(values.get(i));
+            changeMadeCallback.run();
+        });
         widget.setState(current);
     }
 

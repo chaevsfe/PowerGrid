@@ -38,6 +38,8 @@ public class PortableBatteryItemImpl {
         try(Transaction simulation = Transaction.openOuter()) {
             energyDrain = heldEnergy.insert(Math.min(maxEnergyDrain, Integer.MAX_VALUE), simulation);
         }
+        if(!player.getAbilities().instabuild)
+            energyDrain = Math.min(energyDrain, BatteryUtils.getCurrentCharge(batteryStack));
         if(energyDrain <= 0)
             return;
 

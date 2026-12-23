@@ -342,19 +342,19 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
         } else {
             return;
         }
-        int items = (int) removedSegment.length();
+        int items = Math.min((int) (removedSegment.length() * getWireEntry().itemsPerMeter()), getWireCount() - 1);
         if(items > 0 && !level().isClientSide) {
             var start = removedSegment.start;
             var vector = removedSegment.vector();
-            if(getWireCount() <= items)
-                items = items - 1;
-            ItemEntity itemEntity = new ItemEntity(this.level(),
-                    start.x + vector.x,
-                    start.y + vector.y,
-                    start.z + vector.z,
-                    new ItemStack(getItem(), items));
-            itemEntity.setDefaultPickUpDelay();
-            this.level().addFreshEntity(itemEntity);
+            for(int left = items; left > 0; left -= 64) {
+                ItemEntity itemEntity = new ItemEntity(this.level(),
+                        start.x + vector.x,
+                        start.y + vector.y,
+                        start.z + vector.z,
+                        new ItemStack(getItem(), Math.min(left, 64)));
+                itemEntity.setDefaultPickUpDelay();
+                this.level().addFreshEntity(itemEntity);
+            }
             incrementWireCount(-items);
         }
         dropWire();

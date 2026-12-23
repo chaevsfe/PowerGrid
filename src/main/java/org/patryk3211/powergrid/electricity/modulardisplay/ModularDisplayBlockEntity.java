@@ -192,6 +192,8 @@ public class ModularDisplayBlockEntity extends ElectricBlockEntity{
             return;
         }
 
+        if (current != null) return;
+
         modules[slotIndex] = heldModule;
         if (!player.isCreative()) held.shrink(1);
         defaultSlotWires(slotIndex);

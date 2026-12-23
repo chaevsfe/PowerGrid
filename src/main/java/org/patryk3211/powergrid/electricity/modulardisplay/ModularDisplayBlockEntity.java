@@ -228,7 +228,7 @@ public class ModularDisplayBlockEntity extends ElectricBlockEntity{
         var negative = (SwitchedWire) wires[slotIndex * 3+1];
         var reset = (SwitchedWire) wires[slotIndex * 3+2];
         reset.setState(false);
-        negative.setState(true);
+        negative.setState(modules[slotIndex] != null);
     }
 
     private void emptySlotWires(int slotIndex) {

@@ -11,6 +11,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import org.patryk3211.powergrid.electricity.base.ThermalBehaviour;
 import org.patryk3211.powergrid.electricity.sim.AbstractElectricWire;
 
 import java.util.Collection;
@@ -78,6 +79,9 @@ public class DisplaySlotThermal extends BlockEntityBehaviour {
 
     @Override
     public void tick() {
+        if (!ThermalBehaviour.shouldOverheat())
+            return;
+
         if (hasOverheated())
             return;
 

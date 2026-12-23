@@ -2,6 +2,7 @@ package org.patryk3211.powergrid.electricity.modulardisplay;
 
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -272,6 +273,18 @@ public class ModularDisplayBlockEntity extends ElectricBlockEntity{
             rbp[i] = removeBlankingPage[i] ? 1 : 0;
         }
         tag.putIntArray("rbp", rbp);
+    }
+
+    @Override
+    public ItemRequirement getRequiredItems(BlockState state) {
+        int count = 0;
+        for (IDisplayModule module : modules) {
+            if (module != null) count++;
+        }
+        ItemRequirement requirement = super.getRequiredItems(state);
+        if (count == 0) return requirement;
+        return requirement.union(new ItemRequirement(ItemRequirement.ItemUseType.CONSUME,
+                new ItemStack(ModdedItems.DISPLAY_MODULE.get(), count)));
     }
 
     @Override

@@ -9,7 +9,8 @@
     "PlayerDrillMixin",
     "ChunkMapMixin",
     "AllTriggersAccessor",
-    "ServerPlayerGameModeMixin"
+    "ServerPlayerGameModeMixin",
+    "ElectroZapperItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1

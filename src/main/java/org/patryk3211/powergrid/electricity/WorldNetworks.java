@@ -44,6 +44,7 @@ import org.patryk3211.powergrid.electricity.sim.special.TransmissionLinePort;
 import org.patryk3211.powergrid.electricity.wire.*;
 import org.patryk3211.powergrid.network.packets.NegotiateSyncC2SPacket;
 import org.patryk3211.powergrid.network.packets.StateS2CPacket;
+import org.patryk3211.powergrid.utility.LevelKind;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -882,6 +883,27 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
         if(parts == null)
             return null;
         return List.copyOf(parts);
+    }
+
+    public void remakeWires(Collection<TransmissionLinePart> parts) {
+        if(LevelKind.isRealClient(world))
+            return;
+        var owners = new LinkedHashSet<BaseWireEntity>();
+        for(var part : parts) {
+            var owner = part.owner;
+            if(owner == null && world instanceof ServerLevel serverWorld)
+                owner = part.persistentOwnerId.getEntity(serverWorld);
+            if(owner == null || owner.isRemoved())
+                continue;
+            if(part.getLine() == null)
+                part.remove();
+            owners.add(owner);
+        }
+        for(var owner : owners) {
+            owner.makeWire();
+            owner.deferUnavailableEndpoints();
+            owner.refreshOnClients();
+        }
     }
 
     public boolean hasUnloadedWires(IWireEndpoint endpoint) {

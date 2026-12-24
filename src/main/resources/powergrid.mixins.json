@@ -12,6 +12,7 @@
     "ChuteBlockEntityMixin",
     "ConfigBaseAccessor",
     "ConfigBaseAccessor$CValueAccessor",
+    "EntityFluidInteractionMixin",
     "EntityMixin",
     "FanProcessingMixin",
     "FluidPropagatorMixin",

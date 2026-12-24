@@ -65,6 +65,10 @@ public class ModdedFluids {
         return ACID_FLOWING;
     }
 
+    public static boolean isAcid(Fluid fluid) {
+        return fluid == ACID || fluid == ACID_FLOWING;
+    }
+
     public static void register() {
         Registry.register(BuiltInRegistries.FLUID, PowerGrid.asResource("flowing_acid"), ACID_FLOWING);
         Registry.register(BuiltInRegistries.FLUID, PowerGrid.asResource("acid"), ACID);

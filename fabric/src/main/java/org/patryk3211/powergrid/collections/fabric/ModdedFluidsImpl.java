@@ -28,6 +28,7 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributeHandler;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -46,7 +47,7 @@ public class ModdedFluidsImpl {
             REGISTRATE.fluid("acid", PowerGrid.asResource("block/acid_still"), PowerGrid.asResource("block/acid_flow"))
                     .lang("Blazing Acid")
                     .renderType(() -> RenderType::translucent)
-                    .tag(TagKey.create(Registries.FLUID, PowerGrid.asResource("acid")))
+                    .tag(TagKey.create(Registries.FLUID, PowerGrid.asResource("acid")), FluidTags.WATER)
                     .source(SimpleFlowableFluid.Source::new)
                     .fluidAttributes(() -> new FluidVariantAttributeHandler() { })
                     .block1(AcidBlock::new)

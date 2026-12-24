@@ -18,7 +18,6 @@ package org.patryk3211.powergrid.circuits.components;
 import com.google.common.collect.ImmutableCollection;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
 import net.createmod.catnip.render.CachedBuffers;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -51,9 +50,6 @@ import java.util.List;
 public class PotentiometerComponent extends OrientableComponent implements IInteractableComponent, IRenderedComponent, IGoggleLabel {
     public static final FloatProperty RESISTANCE = new FloatProperty(PowerGrid.MOD_ID, "potentiometer_resistance", 1000, 100, 100000);
     public static final IntProperty VALUE = new IntProperty(PowerGrid.MOD_ID, "potentiometer_value", 50, 0, 100);
-
-    @Environment(EnvType.CLIENT)
-    private static ValueSettingsBoard BOARD;
 
     public PotentiometerComponent(ComponentFootprint footprint) {
         super(footprint);
@@ -92,15 +88,14 @@ public class PotentiometerComponent extends OrientableComponent implements IInte
     public InteractionResult use(CircuitBoardBlockEntity be, PlacedComponent component, Player player) {
         component.onClientWorld(() -> world -> {
             var value = component.get(VALUE);
-            if(BOARD == null) {
-                var label = component.get(LABEL);
-                BOARD = CustomValueSettingsScreen.makeBoard(
-                        label.isEmpty() ? Lang.translateDirect("gui.potentiometer.setting") : Component.literal(label),
-                        100, 10,
-                        List.of(Component.literal("Value")));
-            }
+            var label = component.get(LABEL);
             CustomValueSettingsScreen.beginInteraction(() -> new CustomValueSettingsScreen(
-                    be.getBlockPos(), BOARD, new ValueSettingsBehaviour.ValueSettings(0, value),
+                    be.getBlockPos(),
+                    CustomValueSettingsScreen.makeBoard(
+                            label.isEmpty() ? Lang.translateDirect("gui.potentiometer.setting") : Component.literal(label),
+                            100, 10,
+                            List.of(Component.literal("Value"))),
+                    new ValueSettingsBehaviour.ValueSettings(0, value),
                     setting -> {
                         component.set(VALUE, setting.value());
                         ModdedPackets.getChannel().sendToServer(new UpdateComponentBiPacket(be, component, VALUE));

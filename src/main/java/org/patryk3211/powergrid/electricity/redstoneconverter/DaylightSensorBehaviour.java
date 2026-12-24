@@ -2,16 +2,17 @@ package org.patryk3211.powergrid.electricity.redstoneconverter;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DaylightDetectorBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.attribute.EnvironmentAttributes;
+import org.patryk3211.powergrid.electricity.solarpanel.SolarHelper;
 
 public class DaylightSensorBehaviour implements IRedstoneConverterBehaviour {
     @Override
     public float getSignal(Level level, BlockState state, BlockPos pos, Direction face) {
         // 0.25 - 0.75 = Night
-        float timeOfDay = level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, pos) / 360.0f;
+        float timeOfDay = SolarHelper.getSunAngle(level, pos) / Mth.TWO_PI;
         boolean invert = state.getValue(DaylightDetectorBlock.INVERTED);
         if (invert) {
             timeOfDay -= 0.25f;

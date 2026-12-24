@@ -414,18 +414,27 @@ public class HangingWireEntity extends WireEntity implements IComplexRaycast {
                         player.getInventory().placeItemBackInInventory(new ItemStack(getItem(), 1), Prediction.SERVER_ONLY);
                     setItem(getItem(), getWireCount() - 1);
                 }
+                slackChanged();
                 return InteractionResult.SUCCESS.withoutItem();
             } else {
                 placedLength += 0.1f;
                 if (l0 != (int) placedLength && !player.isCreative()) {
                     stack.shrink(1);
                     setItem(getItem(), getWireCount() + 1);
+                    slackChanged();
                     return InteractionResult.SUCCESS;
                 }
+                slackChanged();
                 return InteractionResult.SUCCESS.withoutItem();
             }
         }
         return InteractionResult.PASS;
+    }
+
+    private void slackChanged() {
+        updateCurveParams();
+        if(!level().isClientSide())
+            sendExtraData();
     }
 
     public void grabEndpointPositions() {

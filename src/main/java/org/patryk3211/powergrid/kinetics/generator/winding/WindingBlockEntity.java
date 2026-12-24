@@ -27,7 +27,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.patryk3211.powergrid.PowerGrid;
 import org.patryk3211.powergrid.collections.ModdedBlockEntities;
 import org.patryk3211.powergrid.collections.ModdedConfigs;
 import org.patryk3211.powergrid.electricity.GlobalElectricNetworks;
@@ -37,10 +36,15 @@ import org.patryk3211.powergrid.electricity.sim.calculation.Precalculated1;
 import org.patryk3211.powergrid.electricity.sim.calculation.StampedSupplier;
 import org.patryk3211.powergrid.electricity.sim.special.LRSeriesWire;
 import org.patryk3211.powergrid.electricity.sim.special.TransmissionLinePart;
+import org.patryk3211.powergrid.electricity.wire.BlockWireEndpoint;
 
+import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -74,7 +78,6 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
     private float I = 0, Vprev = 0;
 
     private boolean rebuildParallels = false;
-    private boolean adding = false;
 
     public WindingBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -148,7 +151,7 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
         return thermal;
     }
 
-    private void checkParallelPosition(BlockPos thisPos, Direction side, boolean thisIsOwner) {
+    private Optional<WindingBlockEntity> findParallel(BlockPos thisPos, Direction side) {
         assert level != null;
         var checkPos = thisPos.relative(side);
         var checkState = level.getBlockState(checkPos);
@@ -156,47 +159,24 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
 
         var thisConnectible = (IWindingConnectable) thisState.getBlock();
         if(!(checkState.getBlock() instanceof IWindingConnectable checkConnectible))
-            return;
+            return Optional.empty();
         if(!thisConnectible.canConnect(thisState, side))
-            return;
+            return Optional.empty();
         if(!checkConnectible.canConnect(checkState, side.getOpposite()))
-            return;
-        if(checkState.getBlock() instanceof WindingBlock windingBlock) {
-            // Another winding, check for alignment
-            var be = windingBlock.getMainBlockEntity(level, checkPos);
-            be.ifPresent(winding -> {
-                if(checkState.getValue(AXIS) == thisState.getValue(AXIS)) {
-                    // Alignment matches and block entity is valid, these can be connected.
-                    if(thisIsOwner) {
-                        this.addParallel(winding);
-                    } else {
-                        winding.addParallel(this);
-                    }
-                }
-            });
-        } else {
+            return Optional.empty();
+        if(!(checkState.getBlock() instanceof WindingBlock)) {
             // We need to go through a connectible block into another winding.
             var sideOut = checkConnectible.getOtherSide(checkState, side.getOpposite());
-            checkPos = checkPos.relative(sideOut);
-            var checkState2 = level.getBlockState(checkPos);
-            if(!(checkState2.getBlock() instanceof WindingBlock windingBlock))
-                return;
-            if(!windingBlock.canConnect(checkState2, sideOut.getOpposite()))
-                return;
             if(!checkConnectible.canConnect(checkState, sideOut))
-                return;
-            var be = windingBlock.getMainBlockEntity(level, checkPos);
-            be.ifPresent(winding -> {
-                if(checkState2.getValue(AXIS) == thisState.getValue(AXIS)) {
-                    // Alignment matches and block entity is valid, these can be connected.
-                    if(thisIsOwner) {
-                        this.addParallel(winding);
-                    } else {
-                        winding.addParallel(this);
-                    }
-                }
-            });
+                return Optional.empty();
+            checkPos = checkPos.relative(sideOut);
+            checkState = level.getBlockState(checkPos);
+            if(!(checkState.getBlock() instanceof WindingBlock windingBlock) || !windingBlock.canConnect(checkState, sideOut.getOpposite()))
+                return Optional.empty();
         }
+        if(checkState.getValue(AXIS) != thisState.getValue(AXIS))
+            return Optional.empty();
+        return ((WindingBlock) checkState.getBlock()).getMainBlockEntity(level, checkPos);
     }
 
     @NotNull
@@ -238,6 +218,12 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
             // Pause to remove internals
             old.pause();
             attachBehaviourLate(electricBehaviour);
+            var networks = GlobalElectricNetworks.getWorldNetworks(level);
+            var nodes = electricBehaviour.getExternalNodes();
+            for(var node : old.getExternalNodes()) {
+                if(node.endpoint instanceof BlockWireEndpoint endpoint && endpoint.getTerminal() < nodes.size())
+                    networks.addAndMigrateNode(node, nodes.get(endpoint.getTerminal()));
+            }
             // Drop nodes
             coilWire = null;
         }
@@ -249,7 +235,6 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
     private void collectWindingParts() {
         assert level != null;
         var block = (WindingBlock) getBlockState().getBlock();
-        var parallelCheckAxis = block.getParallelCheckAxis(getBlockState());
         if(isMain()) {
             mainBE = this;
             collectedBEs = new HashSet<>();
@@ -300,11 +285,6 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
                     }
                 }
                 be.mainBE = this;
-                if(!level.isClientSide || isVirtual()) {
-                    // Check for parallel windings and housings
-                    checkParallelPosition(pos1, Direction.get(Direction.AxisDirection.POSITIVE, parallelCheckAxis), false);
-                    checkParallelPosition(pos1, Direction.get(Direction.AxisDirection.NEGATIVE, parallelCheckAxis), false);
-                }
             });
         } else {
             var opt = block.getMainBlockEntity(level, worldPosition);
@@ -338,103 +318,22 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
             safeRebuildParallels();
     }
 
-    private void addParallel(WindingBlockEntity otherMain) {
-        assert level != null;
-        assert isMain() : "Only main block entities can keep track of parallel windings";
-        assert otherMain.isMain() : "Parallel block entities must be the main entities of their windings";
-        assert !level.isClientSide || isVirtual() : "Parallel block entity collection can only occur on server";
-        if(otherMain == this)
-            return;
-        if(adding) {
-            if(ModdedConfigs.logsEnabled())
-                PowerGrid.LOGGER.warn("Prevented recursive add at {}", getBlockPos());
-            return;
-        }
-        adding = true;
-        if(ownerPosition != null) {
-            var ownerWinding = level.getBlockEntity(ownerPosition, ModdedBlockEntities.WINDING.get());
-            ownerWinding.ifPresentOrElse(owner -> {
-                owner.addParallel(otherMain);
-                if(owner.getBlockPos().equals(ownerPosition) && (owner.parallelPositions == null || !owner.parallelPositions.contains(worldPosition)))
-                    rebuildParallels = true;
-            }, () -> {
-                // Owner is no longer valid, we become the new owner.
-                ownerPosition = null;
-                calculateElectricalParameters();
-            });
-        }
-        if(ownerPosition == null) {
-            if(parallelPositions == null)
-                parallelPositions = new HashSet<>();
-            if(!parallelPositions.add(otherMain.getBlockPos()) && worldPosition.equals(otherMain.ownerPosition)) {
-                // Already handled, don't need any more checking.
-                adding = false;
-                return;
-            }
-            if(otherMain.parallelPositions != null) {
-                otherMain.parallelPositions.forEach(otherPos -> {
-                    if(otherPos.equals(worldPosition))
-                        return;
-                    var be = level.getBlockEntity(otherPos, ModdedBlockEntities.WINDING.get());
-                    // Add only valid windings
-                    be.ifPresent(winding -> {
-                        // Update the owner
-                        winding.ownerPosition = worldPosition;
-                        parallelPositions.add(otherPos);
-                    });
-                });
-                otherMain.parallelPositions = null;
-            } else if(otherMain.ownerPosition != null && !otherMain.ownerPosition.equals(worldPosition)) {
-                var be = level.getBlockEntity(otherMain.ownerPosition, ModdedBlockEntities.WINDING.get());
-                otherMain.ownerPosition = worldPosition;
-                // Merge owners
-                be.ifPresent(owner -> {
-                    adding = false;
-                    addParallel(owner);
-                    adding = true;
-                });
-            }
-            otherMain.clearScheduledChange();
-            otherMain.ownerPosition = worldPosition;
-            otherMain.removeElectricBehaviour();
-            // Synchronize to client
-            otherMain.sendData();
-            sendData();
-        }
-        adding = false;
-    }
-
     @Override
     public void initialize() {
         assert level != null;
-        if(collectedBEs == null)
+        if(collectedBEs == null) {
             collectWindingParts();
+            if(isMain())
+                rebuildParallels();
+        }
+        if(isMain() && ownerPosition == null)
+            calculateElectricalParameters();
         if(parallelPositions != null) {
             // Everything is set up, and we haven't even initialized, make sure wires know where to go.
             parallelPositions.forEach(pos -> level.getBlockEntity(pos, ModdedBlockEntities.WINDING.get())
                     .ifPresent(WindingBlockEntity::rewire));
         }
-        if(isMain() && ownerPosition == null)
-            calculateElectricalParameters();
-        else if(isMain() && !level.isClientSide && !isCountedByOwner())
-            rebuildParallels = true;
         super.initialize();
-    }
-
-    private boolean isCountedByOwner() {
-        assert level != null;
-        var owner = level.getBlockEntity(ownerPosition, ModdedBlockEntities.WINDING.get()).orElse(null);
-        if(owner == null || owner.ownerPosition != null || owner.parallelPositions == null)
-            return false;
-        if(owner.totalCoilCount == 0)
-            return true;
-        int count = owner.collectedBEs == null ? 0 : owner.collectedBEs.size();
-        for(var pos : owner.parallelPositions) {
-            var be = level.getBlockEntity(pos, ModdedBlockEntities.WINDING.get());
-            if(be.isPresent() && be.get().collectedBEs != null)
-                count += be.get().collectedBEs.size();
-        }
-        return count == owner.totalCoilCount;
     }
 
     public int getCoilCount() {
@@ -561,46 +460,87 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
         }
     }
 
+    private Map<BlockPos, WindingBlockEntity> collectParallels() {
+        assert level != null;
+        var block = (WindingBlock) getBlockState().getBlock();
+        var group = new LinkedHashMap<BlockPos, WindingBlockEntity>();
+        var queue = new ArrayDeque<WindingBlockEntity>();
+        group.put(worldPosition, this);
+        queue.add(this);
+        while(!queue.isEmpty()) {
+            block.walk(level, queue.remove().worldPosition, (pos, state) -> {
+                var axis = block.getParallelCheckAxis(state);
+                for(var direction : Direction.AxisDirection.values()) {
+                    findParallel(pos, Direction.get(direction, axis)).ifPresent(winding -> {
+                        if(group.putIfAbsent(winding.worldPosition, winding) == null)
+                            queue.add(winding);
+                    });
+                }
+            });
+        }
+        return group;
+    }
+
     private void rebuildParallels() {
         assert level != null;
         if(level.isClientSide && !isVirtual())
             return;
-        if(ownerPosition != null)
-            PowerGrid.LOGGER.info("Non-owner winding is rebuilding parallels");
-        dissolveParallels();
-        var block = (WindingBlock) getBlockState().getBlock();
-        var parallelCheckAxis = block.getParallelCheckAxis(getBlockState());
-        // This block entity becomes the new owner, since it most likely already was one.
-        // Perform the initial walk
-        block.walk(level, worldPosition, (pos1, state) -> {
-            // Check for parallel windings and housings
-            checkParallelPosition(pos1, Direction.get(Direction.AxisDirection.POSITIVE, parallelCheckAxis), true);
-            checkParallelPosition(pos1, Direction.get(Direction.AxisDirection.NEGATIVE, parallelCheckAxis), true);
-        });
-        if(parallelPositions != null) {
-            var checkedPositions = new HashSet<BlockPos>();
-            checkedPositions.add(worldPosition);
-            // Continue checking until no more parallel windings are added.
-            boolean shouldContinue = true;
-            while (shouldContinue) {
-                shouldContinue = false;
-                var checkPositions = List.copyOf(parallelPositions);
-                for (var position : checkPositions) {
-                    // Check if this wasn't previously checked
-                    if (checkedPositions.add(position)) {
-                        block.walk(level, position, (pos1, state) -> {
-                            // Check for parallel windings and housings
-                            var newCheckAxis = block.getParallelCheckAxis(state);
-                            checkParallelPosition(pos1, Direction.get(Direction.AxisDirection.POSITIVE, newCheckAxis), true);
-                            checkParallelPosition(pos1, Direction.get(Direction.AxisDirection.NEGATIVE, newCheckAxis), true);
-                        });
-                        shouldContinue = true;
-                    }
-                }
+        var group = collectParallels();
+        for(var winding : group.values()) {
+            if(winding.ownerPosition == null && winding.parallelPositions != null) {
+                winding.takeParallels(group);
+                return;
             }
         }
+        takeParallels(group);
+    }
+
+    private void takeParallels(Map<BlockPos, WindingBlockEntity> group) {
+        assert level != null;
+        var formerParallels = new HashSet<BlockPos>();
+        var formerOwners = new HashSet<BlockPos>();
+        for(var winding : group.values()) {
+            winding.clearScheduledChange();
+            if(winding.parallelPositions != null)
+                formerParallels.addAll(winding.parallelPositions);
+            if(winding.ownerPosition != null)
+                formerOwners.add(winding.ownerPosition);
+            winding.parallelPositions = null;
+        }
+        ownerPosition = null;
+        if(coilWire == null)
+            addElectricBehaviour();
+        for(var winding : group.values()) {
+            if(winding == this)
+                continue;
+            if(parallelPositions == null)
+                parallelPositions = new HashSet<>();
+            parallelPositions.add(winding.worldPosition);
+            if(worldPosition.equals(winding.ownerPosition) && winding.coilWire == null)
+                continue;
+            winding.ownerPosition = worldPosition;
+            winding.removeElectricBehaviour();
+            winding.sendData();
+        }
         calculateElectricalParameters();
-        sendData();
+        for(var pos : formerParallels) {
+            if(group.containsKey(pos))
+                continue;
+            level.getBlockEntity(pos, ModdedBlockEntities.WINDING.get()).ifPresent(winding -> {
+                if(winding.ownerPosition != null && group.containsKey(winding.ownerPosition))
+                    winding.release();
+            });
+        }
+        for(var pos : formerOwners) {
+            if(!group.containsKey(pos))
+                level.getBlockEntity(pos, ModdedBlockEntities.WINDING.get()).ifPresent(winding -> winding.rebuildParallels = true);
+        }
+    }
+
+    private void release() {
+        ownerPosition = null;
+        calculateElectricalParameters();
+        rebuildParallels = true;
     }
 
     private void dissolveParallels() {
@@ -608,15 +548,10 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
         if(parallelPositions != null) {
             for(var parallelPos : List.copyOf(parallelPositions)) {
                 var be = level.getBlockEntity(parallelPos, ModdedBlockEntities.WINDING.get());
-                be.ifPresent(winding -> {
-                    winding.ownerPosition = null;
-                    winding.calculateElectricalParameters();
-                });
+                be.ifPresent(WindingBlockEntity::release);
             }
             parallelPositions = null;
         }
-        if(ownerPosition != null)
-            PowerGrid.LOGGER.info("Non-owner winding is dissolving parallels");
         ownerPosition = null;
         calculateElectricalParameters();
     }

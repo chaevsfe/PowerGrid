@@ -360,6 +360,7 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity implements Transf
     public void initialize() {
         super.initialize();
         if(controller == null) {
+            adoptPanels();
             discoverPanels();
         } else {
             if(!level.isLoaded(controller))
@@ -380,21 +381,28 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity implements Transf
         }
     }
 
+    private void adoptPanels() {
+        if(level.isClientSide())
+            return;
+        for(var pos : connectedPanels) {
+            if(!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof SolarPanelBlockEntity solarBE))
+                continue;
+            if(solarBE == this || solarBE.controller != null || !solarBE.connectedPanels.isEmpty())
+                continue;
+            solarBE.controller = worldPosition;
+            solarBE.makeProxy();
+            solarBE.notifyUpdate();
+        }
+    }
+
     private void discoverPanels() {
         assert level != null;
         connectedPanelBEs.clear();
         for(var pos : connectedPanels) {
-            if(!level.isLoaded(pos))
+            if(!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof SolarPanelBlockEntity solarBE))
                 continue;
-            var be = level.getBlockEntity(pos);
-            if(be instanceof SolarPanelBlockEntity solarBE) {
+            if(level.isClientSide() || worldPosition.equals(solarBE.controller))
                 connectedPanelBEs.put(pos, solarBE);
-                if(!level.isClientSide() && solarBE != this && solarBE.controller == null && solarBE.connectedPanels.isEmpty()) {
-                    solarBE.controller = worldPosition;
-                    solarBE.makeProxy();
-                    solarBE.notifyUpdate();
-                }
-            }
         }
     }
 

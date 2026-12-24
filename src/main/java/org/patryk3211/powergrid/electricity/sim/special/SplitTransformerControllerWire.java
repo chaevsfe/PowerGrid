@@ -27,7 +27,7 @@ public class SplitTransformerControllerWire extends CurrentSourceWire implements
 
     @Override
     public void preSolve() {
-        if(secondary == null) {
+        if(secondary == null || secondary.getNetwork() == null) {
             setConductance(sinkConductance);
             setCurrent(0);
             return;

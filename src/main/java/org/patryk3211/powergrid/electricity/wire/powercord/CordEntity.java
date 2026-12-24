@@ -406,7 +406,7 @@ public class CordEntity extends BaseWireEntity implements IComplexRaycast {
                 placedLength -= 0.1f;
                 if (l0 != (int) placedLength && !player.isCreative() && getWireCount() > 1) {
                     if(!level().isClientSide())
-                        player.getInventory().placeItemBackInInventory(new ItemStack(getItem(), 1));
+                        player.getInventory().placeItemBackInInventory(makeStack(1));
                     setItem(getItem(), getWireCount() - 1);
                 }
                 slackChanged();
@@ -448,11 +448,11 @@ public class CordEntity extends BaseWireEntity implements IComplexRaycast {
         if(!handStack.isEmpty() && !itemInHand)
             return false;
         for(; itemCount > (itemInHand ? 0 : 64); itemCount -= 64) {
-            var stack = new ItemStack(getItem(), Math.min(itemCount, 64));
+            var stack = makeStack(Math.min(itemCount, 64));
             if(!level().isClientSide())
                 player.getInventory().placeItemBackInInventory(stack);
         }
-        var stack = itemInHand ? handStack : new ItemStack(getItem(), itemCount);
+        var stack = itemInHand ? handStack : makeStack(itemCount);
         stack.set(ModdedDataComponents.CONNECTION_DATA, WireConnection.of(secondEndpoint ? endpoint1 : endpoint2));
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         itemCount = 0;

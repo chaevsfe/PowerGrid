@@ -349,10 +349,10 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity implements Transf
                 for(var pos : list.get()) {
                     connectedPanels.add(pos.offset(worldPosition));
                 }
-                if(level != null)
-                    discoverPanels();
             }
             makeMain();
+            if(level != null)
+                discoverPanels();
         }
     }
 
@@ -372,6 +372,10 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity implements Transf
             } else {
                 // Controller is gone.
                 controller = null;
+                if(!level.isClientSide()) {
+                    makeMain();
+                    notifyUpdate();
+                }
             }
         }
     }
@@ -385,6 +389,11 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity implements Transf
             var be = level.getBlockEntity(pos);
             if(be instanceof SolarPanelBlockEntity solarBE) {
                 connectedPanelBEs.put(pos, solarBE);
+                if(!level.isClientSide() && solarBE != this && solarBE.controller == null && solarBE.connectedPanels.isEmpty()) {
+                    solarBE.controller = worldPosition;
+                    solarBE.makeProxy();
+                    solarBE.notifyUpdate();
+                }
             }
         }
     }

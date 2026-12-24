@@ -35,6 +35,8 @@ import java.util.List;
 import java.util.Optional;
 
 public class TransformerMediumBlockEntity extends TransformerBlockEntity {
+    private boolean ticked = false;
+
     public TransformerMediumBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
     }
@@ -97,8 +99,13 @@ public class TransformerMediumBlockEntity extends TransformerBlockEntity {
         updateState(worldPosition.relative(axis, 1).relative(Direction.Axis.Y, 1), coilCount);
     }
 
+    public boolean isJustPlaced() {
+        return !ticked;
+    }
+
     @Override
     public void tick() {
+        ticked = true;
         if(isMain()) {
             super.tick();
             return;

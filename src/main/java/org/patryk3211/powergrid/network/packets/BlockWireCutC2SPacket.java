@@ -82,6 +82,7 @@ public class BlockWireCutC2SPacket implements SimplePacket {
             return null;
         }
         var entity = BlockWireEntity.create(wire1.level(), start, new ItemStack(wire1.getItem(), wireCount), segments);
+        entity.setColor(wire1.getColor());
         ((ServerLevel) wire1.level()).addFreshEntityWithPassengers(entity);
         entity.setEndpoint2(wire1.getEndpoint2());
         wire1.setEndpoint2(null);
@@ -128,7 +129,8 @@ public class BlockWireCutC2SPacket implements SimplePacket {
                     gridLength2 += segment.gridLength;
                 }
             }
-            int wire2Count = (int) Math.ceil(gridLength2 / 16f);
+            float itemsPerMeter = wire.getWireEntry().itemsPerMeter();
+            int wire2Count = (int) Math.ceil(gridLength2 / 16f * itemsPerMeter);
             while(wire.segments.size() > index1 + 1) {
                 // Remove all segments above index1
                 wire.segments.remove(wire.segments.size() - 1);
@@ -139,16 +141,18 @@ public class BlockWireCutC2SPacket implements SimplePacket {
             for(var segment : wire.segments) {
                 gridLength1 += segment.gridLength;
             }
-            int wire1Count = (int) Math.ceil(gridLength1 / 16f);
-            if(wire1Count >= wire2Count) {
+            int wire1Count = (int) Math.ceil(gridLength1 / 16f * itemsPerMeter);
+            if(gridLength1 >= gridLength2) {
                 // Wire1 is the largest
                 if(gridLength1 < 3) {
                     // Too short, discard, no wire2 since it's even shorter.
                     wire.discard();
                 } else {
+                    if(gridLength2 >= 3 && wireCount > 1)
+                        wire1Count = Math.min(wire1Count, wireCount - 1);
                     wire.setItem(wire.getItem(), Math.min(wireCount, wire1Count));
                     wireCount -= wire1Count;
-                    if (wireCount <= 0) {
+                    if (wireCount <= 0 || gridLength2 < 3) {
                         // Wire2 is discarded - not enough items
                         wire.setEndpoint2(null);
                     } else {
@@ -163,9 +167,11 @@ public class BlockWireCutC2SPacket implements SimplePacket {
                     // Too short, discard wire2 but also wire1 since it's even shorter
                     wire.discard();
                 } else {
+                    if(gridLength1 >= 3 && wireCount > 1)
+                        wire2Count = Math.min(wire2Count, wireCount - 1);
                     var wire2 = spawnWire2(wire, secondStart, Math.min(wireCount, wire2Count), secondSegments);
                     wireCount -= wire2Count;
-                    if (wireCount <= 0) {
+                    if (wireCount <= 0 || gridLength1 < 3) {
                         // Wire1 is discarded - not enough items
                         wire.discard();
                     } else {

@@ -18,10 +18,10 @@ import org.patryk3211.powergrid.collections.ModdedBlocks;
 public interface CeilingBlock extends IWrenchable {
     default InteractionResult removeCeilingAttachment(UseOnContext context, ItemStack returnedAttachment) {
         var player = context.getPlayer();
-        if(player != null && !player.isCreative())
-            player.addItem(returnedAttachment);
-
         var level = context.getLevel();
+        if(player != null && !player.isCreative() && !level.isClientSide())
+            player.getInventory().placeItemBackInInventory(returnedAttachment);
+
         if(!level.isClientSide()) {
             level.setBlockAndUpdate(context.getClickedPos(), ModdedBlocks.CEILING_TILE.getDefaultState());
             IWrenchable.playRemoveSound(level, context.getClickedPos());

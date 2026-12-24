@@ -21,6 +21,7 @@ public class SplitTransformerControllerWire extends CurrentSourceWire implements
     private int balance;
     private boolean prevState;
     private double drivenVoltage;
+    private int unsolvedTicks;
 
     public SplitTransformerControllerWire(IElectricNode positive, @Nullable IElectricNode negative, double sinkConductance, double sourceConductance) {
         super(positive, negative, sinkConductance);
@@ -54,6 +55,11 @@ public class SplitTransformerControllerWire extends CurrentSourceWire implements
         return !prevState && Math.abs(voltage) > 2 * drivenVoltage;
     }
 
+    private boolean isUnsolved() {
+        unsolvedTicks = network == null || isConverged() || potentialDifference() != 0 ? 0 : unsolvedTicks + 1;
+        return unsolvedTicks > 5;
+    }
+
     private void stop() {
         setConductance(sinkConductance);
         setCurrent(0);
@@ -67,8 +73,14 @@ public class SplitTransformerControllerWire extends CurrentSourceWire implements
             return;
         var I1Ok = couplingI1.isConverged() || couplingI1.network == null;
         var I2Ok = couplingI2.isConverged() || couplingI2.network == null;
-        if(!I1Ok || !I2Ok)
+        boolean unsolved = couplingI1.isUnsolved() | couplingI2.isUnsolved();
+        if(!I1Ok || !I2Ok) {
+            if(unsolved) {
+                couplingI1.stop();
+                couplingI2.stop();
+            }
             return;
+        }
         assert couplingI1.getNode2() != null && couplingI2.getNode2() != null;
         double V1 = couplingI1.getNetwork() != null
                 ? couplingI1.potentialDifference()

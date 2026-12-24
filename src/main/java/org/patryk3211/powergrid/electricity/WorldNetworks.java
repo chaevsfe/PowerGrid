@@ -352,13 +352,7 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
                             var part = lineParts.get(id);
                             if (part == null)
                                 continue;
-                            // Destroy line
-                            var line = part.getLine();
-                            if(line != null) {
-                                line.remove();
-                            } else {
-                                part.remove();
-                            }
+                            part.remove();
                         }
                     } else {
                         entityIter.remove();

@@ -193,6 +193,7 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
         assert endpoint == null || endpoint.canAcceptType(this.getClass()) : "Endpoint doesn't accept this entity type";
         if(endpoint1 != endpoint) {
             if(endpoint1 != null) {
+                dropWire();
                 dropWaitingParts();
                 endpoint1.removeWireEntity(this);
             }
@@ -218,6 +219,7 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
         assert endpoint == null || endpoint.canAcceptType(this.getClass()) : "Endpoint doesn't accept this entity type";
         if(endpoint2 != endpoint) {
             if(endpoint2 != null) {
+                dropWire();
                 dropWaitingParts();
                 endpoint2.removeWireEntity(this);
             }

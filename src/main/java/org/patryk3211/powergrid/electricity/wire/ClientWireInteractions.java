@@ -16,13 +16,13 @@
  */
 package org.patryk3211.powergrid.electricity.wire;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import org.patryk3211.powergrid.compat.sable.SableCompanion;
 import com.zurrtum.create.catnip.math.VecHelper;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.util.Mth;
@@ -36,6 +36,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.patryk3211.powergrid.collections.ModdedItems;
 import org.patryk3211.powergrid.collections.ModdedDataComponents;
+import org.patryk3211.powergrid.collections.ModdedKeys;
 import org.patryk3211.powergrid.collections.ModdedPackets;
 import org.patryk3211.powergrid.electricity.wire.powercord.CordEntity;
 import org.patryk3211.powergrid.network.packets.AlternatePlacementStatusC2SPacket;
@@ -53,6 +54,7 @@ public class ClientWireInteractions {
     private static final RandomSource r = RandomSource.create();
 
     private static boolean alternatePlacementStatus = false;
+    private static LocalPlayer alternatePlacementPlayer = null;
 
     public static void clientTick() {
         var mc = Minecraft.getInstance();
@@ -196,20 +198,21 @@ public class ClientWireInteractions {
         return InteractionResult.SUCCESS;
     }
 
-    public static void alternatePlacementCheck(Minecraft client, int action) {
-        var stack = client.player.getMainHandItem();
-        if(!IWire.isWire(client.level, stack.getItem()) || !stack.has(ModdedDataComponents.CONNECTION_DATA)) {
-            if (alternatePlacementStatus) {
-                alternatePlacementStatus = false;
-                ModdedPackets.sendToServer(new AlternatePlacementStatusC2SPacket(false));
-            }
+    public static void alternatePlacementCheck(Minecraft client) {
+        if(client.player == null || client.level == null) {
+            alternatePlacementPlayer = null;
+            alternatePlacementStatus = false;
             return;
         }
-        // Update alternate placement status
-        if(action == InputConstants.PRESS || action == InputConstants.RELEASE) {
-            alternatePlacementStatus = action == InputConstants.PRESS;
-            ModdedPackets.sendToServer(new AlternatePlacementStatusC2SPacket(alternatePlacementStatus));
-        }
+        var stack = client.player.getMainHandItem();
+        boolean status = ModdedKeys.ALTERNATE_WIRE_PLACEMENT.isPressed()
+                && stack.has(ModdedDataComponents.CONNECTION_DATA)
+                && IWire.isWire(client.level, stack.getItem());
+        if(status == alternatePlacementStatus && client.player == alternatePlacementPlayer)
+            return;
+        alternatePlacementPlayer = client.player;
+        alternatePlacementStatus = status;
+        ModdedPackets.sendToServer(new AlternatePlacementStatusC2SPacket(status));
     }
 
     public static InteractionResult cordInteraction(CordEntity entity) {

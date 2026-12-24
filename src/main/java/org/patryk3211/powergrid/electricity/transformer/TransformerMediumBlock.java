@@ -33,6 +33,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -327,6 +328,19 @@ public class TransformerMediumBlock extends TransformerBlock implements IBE<Tran
             return state;
         // Destroy
         return Blocks.AIR.defaultBlockState();
+    }
+
+    @Override
+    public BlockState rotate(BlockState state, Rotation rot) {
+        var facing = rot.rotate(Direction.get(Direction.AxisDirection.POSITIVE, state.getValue(HORIZONTAL_AXIS)));
+        if(facing.getAxisDirection() == Direction.AxisDirection.NEGATIVE)
+            state = state.setValue(PART, state.getValue(PART) ^ 1);
+        return state.setValue(HORIZONTAL_AXIS, facing.getAxis());
+    }
+
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirrorIn) {
+        return state.rotate(mirrorIn.getRotation(Direction.get(Direction.AxisDirection.POSITIVE, state.getValue(HORIZONTAL_AXIS))));
     }
 
     @Override

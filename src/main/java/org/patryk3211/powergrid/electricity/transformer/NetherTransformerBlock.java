@@ -13,6 +13,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -129,6 +131,19 @@ public class NetherTransformerBlock extends ElectricBlock implements IAcceptConn
     @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         return ModdedBlocks.TRANSFORMER_CORE.asStack();
+    }
+
+    @Override
+    public BlockState rotate(BlockState state, Rotation rot) {
+        var facing = rot.rotate(Direction.get(Direction.AxisDirection.POSITIVE, state.getValue(HORIZONTAL_AXIS)));
+        if(facing.getAxisDirection() == Direction.AxisDirection.NEGATIVE)
+            state = state.setValue(PART, state.getValue(PART) ^ 1);
+        return state.setValue(HORIZONTAL_AXIS, facing.getAxis());
+    }
+
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirrorIn) {
+        return state.rotate(mirrorIn.getRotation(Direction.get(Direction.AxisDirection.POSITIVE, state.getValue(HORIZONTAL_AXIS))));
     }
 
     @Override

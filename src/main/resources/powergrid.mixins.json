@@ -13,6 +13,7 @@
     "ConfigBaseAccessor",
     "ConfigBaseAccessor$CValueAccessor",
     "DataFixersMixin",
+    "EntityFluidInteractionMixin",
     "EntityMixin",
     "FanProcessingMixin",
     "FluidPropagatorMixin",

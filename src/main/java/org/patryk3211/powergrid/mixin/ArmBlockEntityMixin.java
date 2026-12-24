@@ -41,10 +41,10 @@ public abstract class ArmBlockEntityMixin {
         for(var point : outputs) {
             var beltBE = BeltHelper.getSegmentBE(point.getLevel(), point.getPos());
             if (beltBE == null)
-                return;
+                continue;
             var transport = beltBE.getBehaviour(TransportedItemStackHandlerBehaviour.TYPE);
             if (transport == null)
-                return;
+                continue;
             var found = new MutableBoolean(false);
             transport.handleCenteredProcessingOnAllItems(0.05f, tis -> {
                 if (found.isTrue())

@@ -154,6 +154,8 @@ public class PowerGrid {
 		BlockMovementChecks.registerBrittleCheck(state ->
 				state.getBlock() instanceof TransformerMediumBlock || state.getBlock() instanceof PotatoBatteryBlock || state.getBlock() instanceof DeviceConnectorBlock ?
 						BlockMovementChecks.CheckResult.SUCCESS : BlockMovementChecks.CheckResult.PASS);
+		BlockMovementChecks.registerNotSupportiveCheck((state, facing) ->
+				state.getBlock() instanceof TransformerMediumBlock ? BlockMovementChecks.CheckResult.FAIL : BlockMovementChecks.CheckResult.PASS);
 		BlockMovementChecks.registerAttachedCheck((state, world, pos, direction) -> {
 			if (state.getBlock() instanceof TransformerMediumBlock)
 				return BlockMovementChecks.CheckResult.of(TransformerMediumBlock.isPartner(state, direction));

@@ -353,7 +353,11 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
         adding = true;
         if(ownerPosition != null) {
             var ownerWinding = level.getBlockEntity(ownerPosition, ModdedBlockEntities.WINDING.get());
-            ownerWinding.ifPresentOrElse(owner -> owner.addParallel(otherMain), () -> {
+            ownerWinding.ifPresentOrElse(owner -> {
+                owner.addParallel(otherMain);
+                if(owner.getBlockPos().equals(ownerPosition) && (owner.parallelPositions == null || !owner.parallelPositions.contains(worldPosition)))
+                    rebuildParallels = true;
+            }, () -> {
                 // Owner is no longer valid, we become the new owner.
                 ownerPosition = null;
                 calculateElectricalParameters();
@@ -362,13 +366,15 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
         if(ownerPosition == null) {
             if(parallelPositions == null)
                 parallelPositions = new HashSet<>();
-            if(!parallelPositions.add(otherMain.getBlockPos())) {
+            if(!parallelPositions.add(otherMain.getBlockPos()) && worldPosition.equals(otherMain.ownerPosition)) {
                 // Already handled, don't need any more checking.
                 adding = false;
                 return;
             }
             if(otherMain.parallelPositions != null) {
                 otherMain.parallelPositions.forEach(otherPos -> {
+                    if(otherPos.equals(worldPosition))
+                        return;
                     var be = level.getBlockEntity(otherPos, ModdedBlockEntities.WINDING.get());
                     // Add only valid windings
                     be.ifPresent(winding -> {
@@ -380,6 +386,7 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
                 otherMain.parallelPositions = null;
             } else if(otherMain.ownerPosition != null && !otherMain.ownerPosition.equals(worldPosition)) {
                 var be = level.getBlockEntity(otherMain.ownerPosition, ModdedBlockEntities.WINDING.get());
+                otherMain.ownerPosition = worldPosition;
                 // Merge owners
                 be.ifPresent(owner -> {
                     adding = false;
@@ -409,7 +416,25 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
         }
         if(isMain() && ownerPosition == null)
             calculateElectricalParameters();
+        else if(isMain() && !level.isClientSide && !isCountedByOwner())
+            rebuildParallels = true;
         super.initialize();
+    }
+
+    private boolean isCountedByOwner() {
+        assert level != null;
+        var owner = level.getBlockEntity(ownerPosition, ModdedBlockEntities.WINDING.get()).orElse(null);
+        if(owner == null || owner.ownerPosition != null || owner.parallelPositions == null)
+            return false;
+        if(owner.totalCoilCount == 0)
+            return true;
+        int count = owner.collectedBEs == null ? 0 : owner.collectedBEs.size();
+        for(var pos : owner.parallelPositions) {
+            var be = level.getBlockEntity(pos, ModdedBlockEntities.WINDING.get());
+            if(be.isPresent() && be.get().collectedBEs != null)
+                count += be.get().collectedBEs.size();
+        }
+        return count == owner.totalCoilCount;
     }
 
     public int getCoilCount() {

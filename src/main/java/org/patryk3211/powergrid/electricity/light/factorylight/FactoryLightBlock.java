@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -17,6 +18,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -26,6 +29,9 @@ import org.patryk3211.powergrid.electricity.base.HorizontalAxisElectricBlock;
 import org.patryk3211.powergrid.electricity.deviceconnector.IAcceptConnector;
 import org.patryk3211.powergrid.electricity.light.bulb.ILightBulb;
 import org.patryk3211.powergrid.electricity.wire.powercord.IAcceptCord;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class FactoryLightBlock extends HorizontalAxisElectricBlock implements IAcceptCord, IAcceptConnector, IBE<FactoryLightBlockEntity> {
     public static final IntegerProperty PART = IntegerProperty.create("part", 0, 6);
@@ -228,6 +234,14 @@ public class FactoryLightBlock extends HorizontalAxisElectricBlock implements IA
     public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean moved) {
         getBlockEntity(world, pos).removeLights();
         super.onRemove(state, world, pos, newState, moved);
+    }
+
+    @Override
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        var drops = new ArrayList<>(super.getDrops(state, params));
+        if(params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof FactoryLightBlockEntity be && !be.getBulbDrop().isEmpty())
+            drops.add(be.getBulbDrop());
+        return drops;
     }
 
     @Override

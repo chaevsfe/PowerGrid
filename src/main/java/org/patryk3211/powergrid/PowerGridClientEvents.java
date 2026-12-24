@@ -16,7 +16,6 @@
  */
 package org.patryk3211.powergrid;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
@@ -51,8 +50,6 @@ import org.patryk3211.powergrid.utility.PlacementOverlay;
 
 @Environment(EnvType.CLIENT)
 public class PowerGridClientEvents {
-    private static boolean alternatePlacementDown;
-
     public static void register() {
         ModdedKeys.register();
         ModPackets.PACKETS.registerS2CListener();
@@ -70,6 +67,7 @@ public class PowerGridClientEvents {
 
         ClientTickEvents.START_LEVEL_TICK.register(GlobalElectricNetworks::preTick);
         ClientTickEvents.END_LEVEL_TICK.register(TerminalHandler::tick);
+        ClientTickEvents.START_CLIENT_TICK.register(ClientWireInteractions::alternatePlacementCheck);
         ClientTickEvents.END_CLIENT_TICK.register(PowerGridClientEvents::clientTick);
 
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
@@ -101,21 +99,8 @@ public class PowerGridClientEvents {
         ModdedPackets.sendToServer(new NegotiateSyncC2SPacket(ModdedConfigs.common().syncWithDoubles.get()));
     }
 
-    /**
-     * Fabric has no raw key or mouse event, so the alternate placement modifier is edge polled
-     * once a tick and fed to the same handler the raw input event used to call.
-     */
     private static void clientTick(Minecraft client) {
         PowerGridClient.clientTick(client);
-        if (client.player == null || client.level == null) {
-            alternatePlacementDown = false;
-            return;
-        }
-        boolean down = ModdedKeys.ALTERNATE_WIRE_PLACEMENT.isPressed();
-        if (down != alternatePlacementDown) {
-            alternatePlacementDown = down;
-            ClientWireInteractions.alternatePlacementCheck(client, down ? InputConstants.PRESS : InputConstants.RELEASE);
-        }
     }
 
     private static InteractionResult cutClear(Level level) {

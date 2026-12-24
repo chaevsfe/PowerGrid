@@ -285,8 +285,9 @@ public class WireItem extends Item implements IWire {
     }
 
     public static boolean alternateWirePlacement(Player player) {
-        return Env.CLIENT.getIfCurrent(() -> ModdedKeys.ALTERNATE_WIRE_PLACEMENT::isPressed)
-                .orElseGet(() -> player instanceof IAlternatePlacementExtension ext && ext.powerGrid$alternatePlacement());
+        if(player != null && player.level().isClientSide())
+            return Env.CLIENT.getIfCurrent(() -> ModdedKeys.ALTERNATE_WIRE_PLACEMENT::isPressed).orElse(false);
+        return player instanceof IAlternatePlacementExtension ext && ext.powerGrid$alternatePlacement();
     }
 
     public static InteractionResult useOn(Player player, InteractionHand hand, BlockPos blockPos, Direction direction) {

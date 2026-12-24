@@ -20,6 +20,7 @@ import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -320,8 +321,23 @@ public class TransformerMediumBlock extends TransformerBlock implements IBE<Tran
         if(updateShapeVerifyPart(x, 0, pos, neighborPos, state, level)
            && updateShapeVerifyPart(0, y, pos, neighborPos, state, level))
             return state;
+        if(level.getBlockEntity(pos) instanceof TransformerMediumBlockEntity be && be.isJustPlaced()) {
+            level.scheduleTick(pos, this, 1);
+            return state;
+        }
         // Destroy
         return Blocks.AIR.defaultBlockState();
+    }
+
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        super.tick(state, level, pos, random);
+        int part = state.getValue(PART);
+        var side = pos.relative(state.getValue(HORIZONTAL_AXIS), (part & 1) == 0 ? 1 : -1);
+        var other = pos.above(part < 2 ? 1 : -1);
+        if(!updateShapeVerifyPart((part & 1) == 0 ? 1 : -1, 0, pos, side, state, level)
+           || !updateShapeVerifyPart(0, part < 2 ? 1 : -1, pos, other, state, level))
+            level.destroyBlock(pos, true);
     }
 
     @Override

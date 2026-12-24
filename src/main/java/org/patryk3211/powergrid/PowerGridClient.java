@@ -23,6 +23,7 @@ import net.createmod.ponder.foundation.PonderIndex;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import org.patryk3211.powergrid.collections.*;
+import org.patryk3211.powergrid.electricity.ClientElectricNetwork;
 import org.patryk3211.powergrid.electricity.GlobalElectricNetworks;
 import org.patryk3211.powergrid.electricity.info.TerminalHandler;
 import org.patryk3211.powergrid.electricity.transformer.TransformerWindingScreen;
@@ -98,6 +99,7 @@ public class PowerGridClient {
 	}
 
 	private static void clientTick(Minecraft client) {
+		ClientElectricNetwork.unloadStaleWorlds(client.level);
 		if(client.level == null || client.player == null)
 			return;
 

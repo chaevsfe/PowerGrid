@@ -31,13 +31,14 @@ import org.patryk3211.powergrid.electricity.sim.special.TransmissionLine;
 import org.patryk3211.powergrid.network.packets.StateS2CPacket;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 import static org.patryk3211.powergrid.electricity.base.ElectricBehaviour.readFromBuffer;
 import static org.patryk3211.powergrid.electricity.base.ElectricBehaviour.writeToBuffer;
 
 public class JunctionWireEndpoint implements IWireEndpoint {
-    private static final Map<Level, WorldEntry> JUNCTION_NODES = new HashMap<>();
+    private static final Map<Level, WorldEntry> JUNCTION_NODES = new ConcurrentHashMap<>();
 
     private UUID id;
     private Vec3 pos;
@@ -250,6 +251,10 @@ public class JunctionWireEndpoint implements IWireEndpoint {
         if(worldNodeMap == null)
             return null;
         return worldNodeMap.nodes.get(id);
+    }
+
+    public static void unloadWorld(Level world) {
+        JUNCTION_NODES.remove(world);
     }
 
     private static void removeEntry(Level world, UUID id) {

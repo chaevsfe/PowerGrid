@@ -15,10 +15,14 @@
  */
 package org.patryk3211.powergrid.electricity;
 
+import net.createmod.ponder.api.level.PonderLevel;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
+import org.patryk3211.powergrid.electricity.wire.JunctionWireEndpoint;
 import org.patryk3211.powergrid.utility.ClientSideAccess;
 
 @Environment(EnvType.CLIENT)
@@ -28,6 +32,18 @@ public class ClientElectricNetwork extends GlobalElectricNetworks {
     }
 
     public static void unloadWorld(Minecraft minecraftClient, ClientLevel world) {
+        if(world == null)
+            return;
         worldNetworks.remove(world);
+        JunctionWireEndpoint.unloadWorld(world);
+    }
+
+    public static void unloadStaleWorlds(@Nullable Level current) {
+        for(var world : worldNetworks.keySet()) {
+            if(world == current || !world.isClientSide || world instanceof PonderLevel)
+                continue;
+            worldNetworks.remove(world);
+            JunctionWireEndpoint.unloadWorld(world);
+        }
     }
 }

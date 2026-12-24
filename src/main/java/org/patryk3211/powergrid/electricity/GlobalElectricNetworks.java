@@ -38,6 +38,7 @@ import org.patryk3211.powergrid.electricity.sim.node.OwnedFloatingNode;
 import org.patryk3211.powergrid.electricity.sim.special.TransmissionLine;
 import org.patryk3211.powergrid.electricity.wire.BaseWireEntity;
 import org.patryk3211.powergrid.electricity.wire.IWireEndpoint;
+import org.patryk3211.powergrid.electricity.wire.JunctionWireEndpoint;
 import org.patryk3211.powergrid.electricity.wire.WireEntity;
 import org.patryk3211.powergrid.utility.NumberFormats;
 
@@ -63,6 +64,7 @@ public class GlobalElectricNetworks {
 
     public static void unloadWorld(ServerLevel world) {
         worldNetworks.remove(world);
+        JunctionWireEndpoint.unloadWorld(world);
     }
 
     @Environment(EnvType.CLIENT)

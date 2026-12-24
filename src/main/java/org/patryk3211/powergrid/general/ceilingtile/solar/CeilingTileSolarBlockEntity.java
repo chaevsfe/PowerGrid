@@ -4,10 +4,13 @@ import org.patryk3211.powergrid.electricity.solarpanel.registry.SolarBiomeRegist
 import org.patryk3211.powergrid.electricity.solarpanel.registry.SolarBiomeEntry;
 import org.patryk3211.powergrid.compat.sable.SableCompanion;
 import org.patryk3211.powergrid.compat.sable.math.JOMLConversion;
+import com.zurrtum.create.api.contraption.transformable.TransformableBlockEntity;
+import com.zurrtum.create.content.contraptions.StructureTransform;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -35,7 +38,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 
-public class CeilingTileSolarBlockEntity extends ElectricBlockEntity {
+public class CeilingTileSolarBlockEntity extends ElectricBlockEntity implements TransformableBlockEntity {
     protected CurrentSourceWire currentSource;
     protected ElectricWire seriesResistor;
 
@@ -587,5 +590,22 @@ public class CeilingTileSolarBlockEntity extends ElectricBlockEntity {
 
         wires1.forEach(TransmissionLinePart::refreshEndpointNodes);
         wires2.forEach(TransmissionLinePart::refreshEndpointNodes);
+    }
+
+    @Override
+    public void transform(BlockEntity be, StructureTransform transform) {
+        if(controller != null) {
+            controller = transform
+                    .applyWithoutOffset(controller.subtract(worldPosition))
+                    .offset(worldPosition);
+        } else {
+            var positions = List.copyOf(connectedPanels);
+            connectedPanels.clear();
+            for(var pos : positions) {
+                connectedPanels.add(transform
+                        .applyWithoutOffset(pos.subtract(worldPosition))
+                        .offset(worldPosition));
+            }
+        }
     }
 }

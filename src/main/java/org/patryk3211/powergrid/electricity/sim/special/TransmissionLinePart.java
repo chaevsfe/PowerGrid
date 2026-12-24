@@ -43,6 +43,7 @@ public class TransmissionLinePart extends ElectricWire {
     public BaseWireEntity owner;
     public final WorldNetworks.PartId persistentOwnerId;
     public ChunkPos lastKnownChunk;
+    public boolean outdated = false;
 
     private TransmissionLinePart(double resistance, @NotNull IWireEndpoint endpoint1, @NotNull IWireEndpoint endpoint2, WorldNetworks.PartId ownerId, ChunkPos lastKnownChunk, @NotNull WorldNetworks global) {
         super(resistance, global.holderOrPlaceholderNode(endpoint1), global.holderOrPlaceholderNode(endpoint2));
@@ -82,8 +83,10 @@ public class TransmissionLinePart extends ElectricWire {
         }
         var lastKnownChunk = new ChunkPos(tag.getInt("X"), tag.getInt("Z"));
         var part = global.getPart(ownerId);
-        if(part == null)
-            return new TransmissionLinePart(resistance, endpoint1, endpoint2, ownerId, lastKnownChunk, global);
+        if(part == null) {
+            part = new TransmissionLinePart(resistance, endpoint1, endpoint2, ownerId, lastKnownChunk, global);
+            part.outdated = tag.getBoolean("Outdated");
+        }
         return part;
     }
 
@@ -210,6 +213,8 @@ public class TransmissionLinePart extends ElectricWire {
         tag.putInt("X", lastKnownChunk.x);
         tag.putInt("Z", lastKnownChunk.z);
         tag.putDouble("Resistance", resistance);
+        if(outdated)
+            tag.putBoolean("Outdated", true);
         return tag;
     }
 

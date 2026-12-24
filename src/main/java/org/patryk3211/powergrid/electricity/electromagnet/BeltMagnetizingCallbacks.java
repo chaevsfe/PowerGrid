@@ -53,6 +53,12 @@ public class BeltMagnetizingCallbacks {
         ArrayList<ItemStack> results = new ArrayList<>();
         if(!behaviour.specifics.tryProcessOnBelt(transported, results, false))
             return PASS;
+        if(results.size() == 1 && results.get(0) == transported.stack) {
+            handler.blockEntity.notifyUpdate();
+            behaviour.updateTarget(handler.getWorldPositionOf(transported).add(0, 0.325f, 0));
+            behaviour.blockEntity.sendData();
+            return HOLD;
+        }
 
         List<TransportedItemStack> collect = results.stream()
                 .map(stack -> {

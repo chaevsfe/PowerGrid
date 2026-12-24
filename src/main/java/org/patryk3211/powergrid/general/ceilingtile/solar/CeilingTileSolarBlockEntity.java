@@ -533,6 +533,7 @@ public class CeilingTileSolarBlockEntity extends ElectricBlockEntity {
                     secondController.connect(solar);
                 }
                 iter.remove();
+                controller.connectedPanelBEs.remove(pos);
             }
         }
         controller.notifyUpdate();

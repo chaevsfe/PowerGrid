@@ -15,6 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.light.string;
 
+import it.unimi.dsi.fastutil.bytes.ByteArrayList;
 import net.createmod.ponder.api.level.PonderLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -67,13 +68,8 @@ public class StringLightCordEntity extends CordEntity {
         byte[] dyes;
         if(item.hasTag() && (dyes = item.getTag().getByteArray("Pattern")).length > 0){
             entity.colorPattern = new int[dyes.length];
-            for(int i = 0; i < dyes.length; ++i) {
-                var c = DyeColor.byId(dyes[i]).getTextureDiffuseColors();
-                int r = (int) (c[0] * 255);
-                int g = (int) (c[1] * 255);
-                int b = (int) (c[2] * 255);
-                entity.colorPattern[i] = (r << 16) | (g << 8) | b;
-            }
+            for(int i = 0; i < dyes.length; ++i)
+                entity.colorPattern[i] = textureColor(DyeColor.byId(dyes[i]));
         }
 
         entity.resistanceOverride = resistance;
@@ -116,6 +112,33 @@ public class StringLightCordEntity extends CordEntity {
                 colorPattern = null;
             }
         }
+    }
+
+    @Override
+    protected ItemStack makeStack(int count) {
+        var stack = super.makeStack(count);
+        if(colorPattern == null)
+            return stack;
+        var dyes = new ByteArrayList();
+        for(int color : colorPattern) {
+            for(var dye : DyeColor.values()) {
+                if(textureColor(dye) == color) {
+                    dyes.add((byte) dye.getId());
+                    break;
+                }
+            }
+        }
+        if(!dyes.isEmpty())
+            stack.getOrCreateTag().putByteArray("Pattern", dyes.toByteArray());
+        return stack;
+    }
+
+    private static int textureColor(DyeColor dye) {
+        var c = dye.getTextureDiffuseColors();
+        int r = (int) (c[0] * 255);
+        int g = (int) (c[1] * 255);
+        int b = (int) (c[2] * 255);
+        return (r << 16) | (g << 8) | b;
     }
 
     @Override

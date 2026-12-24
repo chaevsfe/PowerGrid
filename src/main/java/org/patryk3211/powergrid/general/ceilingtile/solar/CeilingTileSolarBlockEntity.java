@@ -349,10 +349,10 @@ public class CeilingTileSolarBlockEntity extends ElectricBlockEntity {
                         pos = pos.offset(offset);
                     connectedPanels.add(pos);
                 }
-                if(level != null)
-                    discoverPanels();
             }
             makeMain();
+            if(level != null)
+                discoverPanels();
         }
     }
 
@@ -374,6 +374,10 @@ public class CeilingTileSolarBlockEntity extends ElectricBlockEntity {
             } else {
                 // Controller is gone.
                 controller = null;
+                if(!level.isClientSide()) {
+                    makeMain();
+                    notifyUpdate();
+                }
             }
         }
     }
@@ -387,6 +391,11 @@ public class CeilingTileSolarBlockEntity extends ElectricBlockEntity {
             var be = level.getBlockEntity(pos);
             if(be instanceof CeilingTileSolarBlockEntity solarBE) {
                 connectedPanelBEs.put(pos, solarBE);
+                if(!level.isClientSide() && solarBE != this && solarBE.controller == null && solarBE.connectedPanels.isEmpty()) {
+                    solarBE.controller = worldPosition;
+                    solarBE.makeProxy();
+                    solarBE.notifyUpdate();
+                }
             }
         }
     }

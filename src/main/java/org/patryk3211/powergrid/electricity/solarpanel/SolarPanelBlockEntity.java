@@ -380,6 +380,10 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity implements Transf
             var toCheck = new ArrayList<>(controller.connectedPanels);
             toCheck.add(controller.worldPosition);
             toCheck.remove(worldPosition);
+            if(toCheck.isEmpty())
+                return;
+            var networks = GlobalElectricNetworks.getWorldNetworks(level);
+            var wires = networks.findConnectedWires(controller.electricBehaviour);
             while(!toCheck.isEmpty()) {
                 // Trace through blocks to find all connected panels.
                 var island = new ArrayList<BlockPos>(25);
@@ -428,6 +432,7 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity implements Transf
                 newController.discoverPanels();
                 newController.notifyUpdate();
             }
+            networks.remakeWires(wires);
         });
     }
 
@@ -497,7 +502,8 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity implements Transf
         }
         var level = controller.level;
         assert level != null;
-        var wires = GlobalElectricNetworks.getWorldNetworks(level).findConnectedWires(controller.electricBehaviour);
+        var networks = GlobalElectricNetworks.getWorldNetworks(level);
+        var wires = networks.findConnectedWires(controller.electricBehaviour);
 
         var iter = controller.connectedPanels.iterator();
         SolarPanelBlockEntity secondController = null;
@@ -521,7 +527,7 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity implements Transf
             }
         }
         controller.notifyUpdate();
-        wires.forEach(TransmissionLinePart::refreshEndpointNodes);
+        networks.remakeWires(wires);
     }
 
     public static void mergeMultiblock(SolarPanelBlockEntity controller1, SolarPanelBlockEntity controller2) {

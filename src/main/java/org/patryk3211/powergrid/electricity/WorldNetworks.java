@@ -18,6 +18,7 @@ package org.patryk3211.powergrid.electricity;
 
 import com.google.common.collect.Sets;
 import io.netty.util.collection.IntObjectHashMap;
+import net.createmod.ponder.api.level.PonderLevel;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -831,6 +832,27 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
             wires.addAll(parts);
         }
         return wires;
+    }
+
+    public void remakeWires(Collection<TransmissionLinePart> parts) {
+        if(world.isClientSide && !(world instanceof PonderLevel))
+            return;
+        var owners = new LinkedHashSet<BaseWireEntity>();
+        for(var part : parts) {
+            var owner = part.owner;
+            if(owner == null && world instanceof ServerLevel serverWorld)
+                owner = part.persistentOwnerId.getEntity(serverWorld);
+            if(owner == null || owner.isRemoved())
+                continue;
+            if(part.getLine() == null)
+                part.remove();
+            owners.add(owner);
+        }
+        for(var owner : owners) {
+            owner.makeWire();
+            owner.deferUnavailableEndpoints();
+            owner.refreshOnClients();
+        }
     }
 
     public void deferredRewire(Collection<TransmissionLinePart> wires) {

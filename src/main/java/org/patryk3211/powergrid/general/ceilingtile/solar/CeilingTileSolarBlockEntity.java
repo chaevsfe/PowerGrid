@@ -402,6 +402,10 @@ public class CeilingTileSolarBlockEntity extends ElectricBlockEntity {
             var toCheck = new ArrayList<>(controller.connectedPanels);
             toCheck.add(controller.worldPosition);
             toCheck.remove(worldPosition);
+            if(toCheck.isEmpty())
+                return;
+            var networks = GlobalElectricNetworks.getWorldNetworks(level);
+            var wires = networks.findConnectedWires(controller.electricBehaviour);
             while(!toCheck.isEmpty()) {
                 // Trace through blocks to find all connected panels.
                 var island = new ArrayList<BlockPos>(25);
@@ -450,6 +454,7 @@ public class CeilingTileSolarBlockEntity extends ElectricBlockEntity {
                 newController.discoverPanels();
                 newController.notifyUpdate();
             }
+            networks.remakeWires(wires);
         });
     }
 
@@ -500,7 +505,8 @@ public class CeilingTileSolarBlockEntity extends ElectricBlockEntity {
         }
         var level = controller.level;
         assert level != null;
-        var wires = GlobalElectricNetworks.getWorldNetworks(level).findConnectedWires(controller.electricBehaviour);
+        var networks = GlobalElectricNetworks.getWorldNetworks(level);
+        var wires = networks.findConnectedWires(controller.electricBehaviour);
 
         var iter = controller.connectedPanels.iterator();
         CeilingTileSolarBlockEntity secondController = null;
@@ -524,7 +530,7 @@ public class CeilingTileSolarBlockEntity extends ElectricBlockEntity {
             }
         }
         controller.notifyUpdate();
-        wires.forEach(TransmissionLinePart::refreshEndpointNodes);
+        networks.remakeWires(wires);
     }
 
     public static void mergeMultiblock(CeilingTileSolarBlockEntity controller1, CeilingTileSolarBlockEntity controller2) {

@@ -79,6 +79,8 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
 
     protected Float resistanceOverride = null;
 
+    private int clientRefreshTicks = 0;
+
     public BaseWireEntity(EntityType<?> type, Level world) {
         super(type, world);
     }
@@ -166,6 +168,9 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
         }
         if(resolved)
             makeWire();
+
+        if(clientRefreshTicks > 0 && --clientRefreshTicks == 0 && !world.isClientSide)
+            sendExtraData();
 
         if(isOverheated()) {
             // Remove to prevent power transfer in the 5 particle ticks.
@@ -538,6 +543,10 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
             deferEndpointResolution |= 1;
         if(endpoint2 != null && !endpoint2.isValid(level()))
             deferEndpointResolution |= 2;
+    }
+
+    public void refreshOnClients() {
+        clientRefreshTicks = 2;
     }
 
     public abstract void unloaded();

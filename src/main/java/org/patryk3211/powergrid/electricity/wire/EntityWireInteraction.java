@@ -6,6 +6,7 @@ import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.PowerGrid;
 import org.patryk3211.powergrid.collections.ModdedAdvancements;
@@ -64,6 +65,11 @@ public class EntityWireInteraction {
                 DATA.remove(oldTouching);
             }
         }
+    }
+
+    public static void unloadWorld(Level level) {
+        DATA.keySet().removeIf(entity -> entity.level() == level);
+        TOUCHING.keySet().removeIf(wire -> wire.level() == level);
     }
 
     public static void postTick(MinecraftServer server) {
@@ -213,6 +219,7 @@ public class EntityWireInteraction {
                 var entry = iter.next();
                 if(entry.entity.isRemoved()) {
                     entry.remove();
+                    TOUCHING.removeAll(entry.entity);
                     GlobalElectricNetworks.getWorldNetworks(entry.entity.level()).scheduleIslandDiscovery(node.getNetwork());
                     iter.remove();
                     continue;

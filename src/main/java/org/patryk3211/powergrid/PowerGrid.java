@@ -94,6 +94,7 @@ public class PowerGrid {
 		TickEvent.ServerLevelTick.SERVER_LEVEL_PRE.register(GlobalElectricNetworks::preTick);
 		TickEvent.ServerLevelTick.SERVER_LEVEL_POST.register(GlobalElectricNetworks::postTick);
 		TickEvent.SERVER_POST.register(EntityWireInteraction::postTick);
+		LifecycleEvent.SERVER_LEVEL_UNLOAD.register(EntityWireInteraction::unloadWorld);
 		LifecycleEvent.SERVER_LEVEL_UNLOAD.register(GlobalElectricNetworks::unloadWorld);
         LifecycleEvent.SETUP.register(PowerGrid::setup);
 		CommandRegistrationEvent.EVENT.register(ModdedCommands::register);

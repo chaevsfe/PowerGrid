@@ -62,17 +62,27 @@ public class IncompleteCircuitItem extends Item {
 
     private static boolean insertComponent(Level level, CompoundTag assemblyTag, ItemStack component) {
         var missingComponents = assemblyTag.getCompound("Missing");
+        for(var key : List.copyOf(missingComponents.getAllKeys())) {
+            var id = ResourceLocation.tryParse(key);
+            if(id == null)
+                continue;
+            var current = ComponentRegistry.remapId(id).toString();
+            if(current.equals(key))
+                continue;
+            missingComponents.putInt(current, missingComponents.getInt(current) + missingComponents.getInt(key));
+            missingComponents.remove(key);
+        }
         var location = ComponentRegistry.getComponentId(level, component);
         if(location == null)
             return false;
-        var id = location.toString();
-        if(!missingComponents.contains(id))
+        var componentId = location.toString();
+        if(!missingComponents.contains(componentId))
             return false;
-        int missingAmount = missingComponents.getInt(id);
+        int missingAmount = missingComponents.getInt(componentId);
         if(--missingAmount <= 0) {
-            missingComponents.remove(id);
+            missingComponents.remove(componentId);
         } else {
-            missingComponents.putInt(id, missingAmount);
+            missingComponents.putInt(componentId, missingAmount);
         }
         assemblyTag.putInt("Inserted", assemblyTag.getInt("Inserted") + 1);
         return true;
@@ -148,7 +158,7 @@ public class IncompleteCircuitItem extends Item {
         var missing = assemblyTag.getCompound("Missing");
         int index = 0;
         for(var componentId : missing.getAllKeys()) {
-            var component = ComponentRegistry.get(new ResourceLocation(componentId));
+            var component = ComponentRegistry.get(ComponentRegistry.remapId(new ResourceLocation(componentId)));
             var item = ComponentRegistry.getItem(component);
             var key = item.getDescriptionId();
             var line = switch(index) {

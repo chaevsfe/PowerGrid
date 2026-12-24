@@ -272,6 +272,12 @@ public class TransformerMediumBlock extends TransformerBlock implements IBE<Tran
         return initiator.equals(p1) || initiator.equals(p2);
     }
 
+    public static boolean isPartner(BlockState state, Direction direction) {
+        int part = state.getValue(PART);
+        var facing = Direction.fromAxisAndDirection(state.getValue(HORIZONTAL_AXIS), (part & 1) == 0 ? Direction.AxisDirection.POSITIVE : Direction.AxisDirection.NEGATIVE);
+        return direction == facing || direction == (part < 2 ? Direction.UP : Direction.DOWN);
+    }
+
     public static boolean updateShapeVerifyPart(int offsetX, int offsetY, BlockPos pos, BlockPos neighborPos, BlockState state, LevelReader level) {
         var axis = state.getValue(HORIZONTAL_AXIS);
         var offsetPos = pos.relative(axis, offsetX).relative(Direction.Axis.Y, offsetY);

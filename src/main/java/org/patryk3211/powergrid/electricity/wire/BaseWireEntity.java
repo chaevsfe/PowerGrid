@@ -398,7 +398,11 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
 
     @Override
     public @Nullable ItemStack getPickResult() {
-        return new ItemStack(item, 1);
+        return makeStack(1);
+    }
+
+    protected ItemStack makeStack(int count) {
+        return new ItemStack(item, count);
     }
 
     public abstract void makeWire();
@@ -464,7 +468,7 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
         if(isRemoved())
             return;
         for(int i = itemCount; i > 0; i -= 64) {
-            spawnAtLocation(level, new ItemStack(item, Math.min(i, 64)));
+            spawnAtLocation(level, makeStack(Math.min(i, 64)));
         }
         itemCount = 0;
         super.kill(level);

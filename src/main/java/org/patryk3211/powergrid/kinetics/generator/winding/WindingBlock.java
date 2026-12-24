@@ -345,6 +345,16 @@ public class WindingBlock extends ElectricBlock implements IBE<WindingBlockEntit
         }
     }
 
+    public boolean reachesUnloaded(Level world, BlockPos pos) {
+        while(world.isLoaded(pos)) {
+            var state = world.getBlockState(pos);
+            if(!state.is(this) || state.getValue(PART) == 0)
+                return false;
+            pos = pos.relative(state.getValue(AXIS), -1);
+        }
+        return true;
+    }
+
     public Optional<WindingBlockEntity> getMainBlockEntity(Level world, BlockPos pos) {
         var mainPos = getMainBlockPos(world, pos);
         if(mainPos != null)

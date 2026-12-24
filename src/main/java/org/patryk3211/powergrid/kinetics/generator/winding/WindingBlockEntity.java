@@ -302,8 +302,7 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
                         be.coilWire = null;
                     }
                 }
-                if(level.isClientSide())
-                    be.mainBE = this;
+                be.mainBE = this;
                 if(!level.isClientSide() || isVirtual()) {
                     // Check for parallel windings and housings
                     checkParallelPosition(pos1, Direction.get(Direction.AxisDirection.POSITIVE, parallelCheckAxis), false);
@@ -313,7 +312,7 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
         } else {
             var opt = block.getMainBlockEntity(level, worldPosition);
             if(opt.isEmpty()) {
-                if(!level.isClientSide())
+                if(!level.isClientSide() && !block.reachesUnloaded(level, worldPosition))
                     level.destroyBlock(worldPosition, false);
                 return;
             }
@@ -715,6 +714,8 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
             rebuildParallels = false;
         }
         super.tick();
+        if(mainBE == null && !isRemoved() && !level.isClientSide())
+            collectWindingParts();
     }
 
     @Override
@@ -753,7 +754,8 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
     public void debugDump(Player user) {
         if(!isMain()) {
             user.sendSystemMessage(Component.literal("Non-main, main dump:"));
-            mainBE.debugDump(user);
+            if(mainBE != null)
+                mainBE.debugDump(user);
             return;
         } else {
             user.sendSystemMessage(Component.literal("Main").withStyle(ChatFormatting.BOLD));

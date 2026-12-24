@@ -317,7 +317,10 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
                 return;
             }
             mainBE = opt.get();
-            if(mainBE.collectedBEs != null && mainBE.collectedBEs.add(this)) {
+            if(mainBE.collectedBEs == null)
+                return;
+            boolean reloaded = mainBE.collectedBEs.removeIf(be -> be != this && be.getBlockPos().equals(worldPosition));
+            if(mainBE.collectedBEs.add(this) && !reloaded) {
                 // Late segment join
                 mainBE.electricBehaviour.breakConnections();
                 mainBE.calculateElectricalParameters();

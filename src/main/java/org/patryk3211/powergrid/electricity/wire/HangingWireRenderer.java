@@ -68,7 +68,7 @@ public class HangingWireRenderer extends EntityRenderer<HangingWireEntity, WireR
             double dx = playerPos.x - (pos.x - offset.x);
             double dy = playerPos.y - (pos.y - offset.y);
             double dz = playerPos.z - (pos.z - offset.z);
-            double dist = dx * dx + dy * dy * dz * dz;
+            double dist = dx * dx + dy * dy + dz * dz;
             if(dist < minDist)
                 minDist = dist;
         }

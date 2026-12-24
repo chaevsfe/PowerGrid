@@ -321,7 +321,8 @@ public class CordEntity extends BaseWireEntity implements IComplexRaycast {
             return false;
         for(; itemCount > (itemInHand ? 0 : 64); itemCount -= 64) {
             var stack = new ItemStack(getItem(), Math.min(itemCount, 64));
-            player.addItem(stack);
+            if(!level().isClientSide())
+                player.getInventory().placeItemBackInInventory(stack);
         }
         var stack = itemInHand ? handStack : new ItemStack(getItem(), itemCount);
         stack.getOrCreateTag().put("Connection", (secondEndpoint ? endpoint1 : endpoint2).serialize());

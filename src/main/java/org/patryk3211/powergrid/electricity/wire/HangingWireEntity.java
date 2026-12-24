@@ -21,6 +21,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.*;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -409,7 +410,8 @@ public class HangingWireEntity extends WireEntity implements IComplexRaycast {
                     return InteractionResult.FAIL;
                 placedLength -= 0.1f;
                 if (l0 != (int) placedLength && !player.isCreative() && getWireCount() > 1) {
-                    player.addItem(new ItemStack(getItem(), 1));
+                    if(!level().isClientSide())
+                        player.getInventory().placeItemBackInInventory(new ItemStack(getItem(), 1), Prediction.SERVER_ONLY);
                     setItem(getItem(), getWireCount() - 1);
                 }
                 return InteractionResult.SUCCESS.withoutItem();

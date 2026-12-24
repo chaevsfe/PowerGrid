@@ -18,6 +18,7 @@ package org.patryk3211.powergrid.electricity.transformer;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -205,7 +206,7 @@ public abstract class TransformerBlock extends ElectricBlock {
                     var item = coil.getItem();
                     var count = coil.getTurns();
                     for (int items = count; items > 0; items -= 64) {
-                        player.addItem(new ItemStack(item, Math.min(64, items)));
+                        player.getInventory().placeItemBackInInventory(new ItemStack(item, Math.min(64, items)), Prediction.SERVER_ONLY);
                     }
                 }
                 be.get().removeSecondary();
@@ -216,7 +217,7 @@ public abstract class TransformerBlock extends ElectricBlock {
                     var item = coil.getItem();
                     var count = coil.getTurns();
                     for (int items = count; items > 0; items -= 64) {
-                        player.addItem(new ItemStack(item, Math.min(64, items)));
+                        player.getInventory().placeItemBackInInventory(new ItemStack(item, Math.min(64, items)), Prediction.SERVER_ONLY);
                     }
                 }
                 be.get().removePrimary();

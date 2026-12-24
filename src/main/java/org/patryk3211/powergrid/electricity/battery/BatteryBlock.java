@@ -37,7 +37,6 @@ import org.patryk3211.powergrid.electricity.info.IHaveElectricProperties;
 import org.patryk3211.powergrid.electricity.info.Power;
 import org.patryk3211.powergrid.electricity.info.Voltage;
 import org.patryk3211.powergrid.electricity.redstoneconverter.IRedstoneConverterBehaviour;
-import org.patryk3211.powergrid.electricity.sim.special.TransmissionLinePart;
 import org.patryk3211.powergrid.utility.Lang;
 import org.patryk3211.powergrid.utility.Unit;
 
@@ -80,12 +79,11 @@ public class BatteryBlock extends AbstractBatteryBlock<MultiBlockBatteryEntity> 
             var be = world.getBlockEntity(pos);
             if (!(be instanceof MultiBlockBatteryEntity battery))
                 return;
-            var wires = GlobalElectricNetworks.getWorldNetworks(world).findConnectedWires(battery.getElectricBehaviour());
-            super.onRemove(state, world, pos, newState, moved);
+            var networks = GlobalElectricNetworks.getWorldNetworks(world);
+            var wires = networks.findConnectedWires(battery.getElectricBehaviour());
             CustomConnectivityHandler.splitMulti(battery);
-
-            // Rewire all wires that still target the stale behaviour
-            wires.forEach(TransmissionLinePart::refreshEndpointNodes);
+            networks.remakeWires(wires);
+            super.onRemove(state, world, pos, newState, moved);
         }
     }
 

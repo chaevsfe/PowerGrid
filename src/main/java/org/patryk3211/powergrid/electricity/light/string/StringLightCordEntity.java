@@ -24,6 +24,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -44,6 +45,8 @@ import org.patryk3211.powergrid.electricity.wire.powercord.ICordEndpoint;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.patryk3211.powergrid.utility.LevelKind;
+
+import java.util.ArrayList;
 
 public class StringLightCordEntity extends CordEntity {
     protected static final EntityDataAccessor<Float> POWER = SynchedEntityData.defineId(StringLightCordEntity.class, EntityDataSerializers.FLOAT);
@@ -124,6 +127,25 @@ public class StringLightCordEntity extends CordEntity {
                 colorPattern = null;
             }
         }
+    }
+
+    @Override
+    protected ItemStack makeStack(int count) {
+        var stack = super.makeStack(count);
+        if(colorPattern == null)
+            return stack;
+        var colors = new ArrayList<DyeColor>();
+        for(int color : colorPattern) {
+            for(var dye : DyeColor.values()) {
+                if(dye.getTextureDiffuseColor() == color) {
+                    colors.add(dye);
+                    break;
+                }
+            }
+        }
+        if(!colors.isEmpty())
+            stack.set(ModdedDataComponents.LIGHT_PATTERN, PatternData.of(colors));
+        return stack;
     }
 
     @Override

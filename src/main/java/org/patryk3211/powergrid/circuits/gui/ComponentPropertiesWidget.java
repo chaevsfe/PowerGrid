@@ -102,7 +102,7 @@ public class ComponentPropertiesWidget extends AbstractSimiWidget {
                     propertyWidgets.add(new BooleanPropertyWidget(textRenderer, x, y, component.getEntry(bProp), changeMadeCallback));
                 } else if(property instanceof EnumProperty) {
                     var clazz = property.defaultValue().getClass();
-                    propertyWidgets.add(new EnumPropertyWidget(textRenderer, x, y, component.getEntry(property), clazz));
+                    propertyWidgets.add(new EnumPropertyWidget(textRenderer, x, y, component.getEntry(property), clazz, changeMadeCallback));
                 } else {
                     propertyWidgets.add(new ConstantPropertyWidget<>(textRenderer, x, y, component.getEntry(property)));
                 }

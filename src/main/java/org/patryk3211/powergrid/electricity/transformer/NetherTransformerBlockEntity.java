@@ -43,6 +43,8 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
     @Override
     public void initialize() {
         super.initialize();
+        if(!(level instanceof ServerLevel))
+            return;
         // Verify the portal exists.
         var state = getBlockState();
         int x = switch(state.getValue(PART)) {
@@ -62,7 +64,10 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
             };
             level.setBlock(worldPosition.above(y), Blocks.AIR.defaultBlockState(), NetherTransformerBlock.UPDATE_KNOWN_SHAPE);
             level.setBlock(worldPosition, Blocks.AIR.defaultBlockState(), NetherTransformerBlock.UPDATE_KNOWN_SHAPE);
+            return;
         }
+        if(id != null)
+            register();
     }
 
     @Override
@@ -98,10 +103,11 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
         var storedId = tag.read("Link", UUIDUtil.CODEC);
         if(storedId.isEmpty() || clientPacket)
             return;
+        boolean registered = unregister();
         id = storedId.get();
         secondary = tag.getBooleanOr("Secondary", false);
-        var entry = TRANSFORMERS.computeIfAbsent(id, $ -> new TransformerEntry());
-        entry.setWire(secondary, wire);
+        if(registered)
+            register();
         var avgData = tag.listOrEmpty("TrAvgDat", Codec.DOUBLE).stream().toList();
         if(avgData.size() == AVG_SAMPLE_COUNT) {
             for(int i = 0; i < AVG_SAMPLE_COUNT; ++i) {
@@ -114,12 +120,7 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
     @Override
     public void remove() {
         super.remove();
-        var entry = TRANSFORMERS.get(id);
-        if(entry == null)
-            return;
-        entry.setWire(secondary, null);
-        if(entry.isEmpty())
-            TRANSFORMERS.remove(id);
+        unregister();
     }
 
     @Override
@@ -168,14 +169,38 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
     public void link(UUID id, boolean secondary) {
         this.id = id;
         this.secondary = secondary;
-        var entry = TRANSFORMERS.computeIfAbsent(id, $ -> new TransformerEntry());
-        entry.setWire(secondary, wire);
+        register();
         setChanged();
+    }
+
+    private void register() {
+        var entry = TRANSFORMERS.computeIfAbsent(id, $ -> new TransformerEntry());
+        var owner = entry.getOwner(secondary);
+        if(owner != null && owner != this && !owner.isRemoved() && owner.level.getServer() == level.getServer()) {
+            id = null;
+            setChanged();
+            return;
+        }
+        entry.setOwner(secondary, this);
+        entry.setWire(secondary, wire);
+    }
+
+    private boolean unregister() {
+        var entry = TRANSFORMERS.get(id);
+        if(entry == null || entry.getOwner(secondary) != this)
+            return false;
+        entry.setOwner(secondary, null);
+        entry.setWire(secondary, null);
+        if(entry.isEmpty())
+            TRANSFORMERS.remove(id);
+        return true;
     }
 
     private static class TransformerEntry {
         public SplitTransformerControllerWire wire1;
         public SplitTransformerControllerWire wire2;
+        private NetherTransformerBlockEntity owner1;
+        private NetherTransformerBlockEntity owner2;
 
         public void setWire1(@Nullable SplitTransformerControllerWire wire) {
             if(wire1 != null) {
@@ -234,6 +259,18 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
                 setWire2(wire);
             } else {
                 setWire1(wire);
+            }
+        }
+
+        public NetherTransformerBlockEntity getOwner(boolean secondary) {
+            return secondary ? owner2 : owner1;
+        }
+
+        public void setOwner(boolean secondary, @Nullable NetherTransformerBlockEntity owner) {
+            if(secondary) {
+                owner2 = owner;
+            } else {
+                owner1 = owner;
             }
         }
 

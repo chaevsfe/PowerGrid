@@ -409,7 +409,8 @@ public class HangingWireEntity extends WireEntity implements IComplexRaycast {
                     return InteractionResult.FAIL;
                 placedLength -= 0.1f;
                 if (l0 != (int) placedLength && !player.isCreative() && getWireCount() > 1) {
-                    player.addItem(new ItemStack(getItem(), 1));
+                    if(!level().isClientSide())
+                        player.getInventory().placeItemBackInInventory(new ItemStack(getItem(), 1));
                     setItem(getItem(), getWireCount() - 1);
                 }
                 return InteractionResult.SUCCESS.withoutItem();

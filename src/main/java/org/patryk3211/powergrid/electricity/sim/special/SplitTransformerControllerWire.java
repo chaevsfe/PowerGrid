@@ -6,6 +6,8 @@ import org.patryk3211.powergrid.electricity.sim.node.CurrentSourceWire;
 import org.patryk3211.powergrid.electricity.sim.node.IElectricNode;
 import org.patryk3211.powergrid.electricity.sim.solver.IOuterHook;
 
+import java.util.Arrays;
+
 public class SplitTransformerControllerWire extends CurrentSourceWire implements IOuterHook {
     public static final int AVG_SAMPLE_COUNT = 2;
 
@@ -18,6 +20,7 @@ public class SplitTransformerControllerWire extends CurrentSourceWire implements
     private boolean handled = false;
     private int balance;
     private boolean prevState;
+    private double drivenVoltage;
 
     public SplitTransformerControllerWire(IElectricNode positive, @Nullable IElectricNode negative, double sinkConductance, double sourceConductance) {
         super(positive, negative, sinkConductance);
@@ -42,6 +45,23 @@ public class SplitTransformerControllerWire extends CurrentSourceWire implements
         }
     }
 
+    private boolean isRunningAway(double voltage, double current, boolean otherSources) {
+        drivenVoltage *= 0.999;
+        if(!otherSources || voltage * current > voltage * voltage * sinkConductance * 1e-3) {
+            drivenVoltage = Math.max(drivenVoltage, Math.abs(voltage));
+            return false;
+        }
+        return !prevState && Math.abs(voltage) > 2 * drivenVoltage;
+    }
+
+    private void stop() {
+        setConductance(sinkConductance);
+        setCurrent(0);
+        Arrays.fill(samples, 0);
+        balance = 0;
+        prevState = false;
+    }
+
     public static void handle(SplitTransformerControllerWire couplingI1, SplitTransformerControllerWire couplingI2, double sourceConductance, double sinkConductance) {
         if(couplingI1 == null)
             return;
@@ -60,6 +80,14 @@ public class SplitTransformerControllerWire extends CurrentSourceWire implements
         // No ratio multiplication since only 1:1 transformers are allowed here for now.
         var I1S = V1 * couplingI1.conductance() - couplingI1.getCurrent();
         var I2S = V2 * couplingI2.conductance() - couplingI2.getCurrent();
+
+        boolean runaway1 = couplingI1.isRunningAway(V1, I1S, couplingI2.prevState);
+        boolean runaway2 = couplingI2.isRunningAway(V2, I2S, couplingI1.prevState);
+        if(runaway1 || runaway2) {
+            couplingI1.stop();
+            couplingI2.stop();
+            return;
+        }
 
         boolean s1 = Math.signum(I1S) != Math.signum(V1), s2 = Math.signum(I2S) != Math.signum(V2);
         boolean rs1 = s1, rs2 = s2;

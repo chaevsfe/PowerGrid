@@ -83,6 +83,10 @@ public abstract class AbstractLightFixtureBlockEntity extends ElectricBlockEntit
         return bulbState;
     }
 
+    public ItemStack getBulbDrop() {
+        return bulbState == null || bulbState.isBurned() ? ItemStack.EMPTY : bulbState.toStack();
+    }
+
     @Override
     protected void write(ValueOutput tag, boolean clientPacket) {
         super.write(tag, clientPacket);

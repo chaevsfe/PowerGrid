@@ -4,6 +4,7 @@ import com.zurrtum.create.api.schematic.requirement.SpecialBlockItemRequirement;
 import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
 import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -18,6 +19,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -32,6 +35,7 @@ import org.patryk3211.powergrid.electricity.light.bulb.ILightBulb;
 import org.patryk3211.powergrid.electricity.wire.powercord.IAcceptCord;
 import org.patryk3211.powergrid.general.ceilingtile.CeilingBlock;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class CeilingTileLampBlock extends ElectricBlock implements IBE<CeilingTileLampBlockEntity>, IAcceptCord, CeilingBlock, SpecialBlockItemRequirement {
@@ -77,7 +81,18 @@ public class CeilingTileLampBlock extends ElectricBlock implements IBE<CeilingTi
 
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+        var player = context.getPlayer();
+        if(player != null && !player.isCreative() && !context.getLevel().isClientSide())
+            withBlockEntityDo(context.getLevel(), context.getClickedPos(), be -> player.getInventory().placeItemBackInInventory(be.getBulbDrop(), Prediction.SERVER_ONLY));
         return removeCeilingAttachment(context, ModdedBlocks.FACTORY_LIGHT.asStack());
+    }
+
+    @Override
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        var drops = new ArrayList<>(super.getDrops(state, params));
+        if(params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof CeilingTileLampBlockEntity be && !be.getBulbDrop().isEmpty())
+            drops.add(be.getBulbDrop());
+        return drops;
     }
 
     @Override

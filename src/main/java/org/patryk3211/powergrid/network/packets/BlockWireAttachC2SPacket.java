@@ -16,6 +16,7 @@
  */
 package org.patryk3211.powergrid.network.packets;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import org.patryk3211.powergrid.network.PacketChecks;
 import dev.architectury.networking.NetworkManager;
@@ -24,6 +25,7 @@ import net.minecraft.world.InteractionHand;
 import org.patryk3211.powergrid.PowerGrid;
 import org.patryk3211.powergrid.electricity.wire.*;
 import org.patryk3211.powergrid.network.SimplePacket;
+import org.patryk3211.powergrid.utility.Lang;
 
 import java.util.function.Supplier;
 
@@ -85,6 +87,10 @@ public class BlockWireAttachC2SPacket implements SimplePacket {
                 return;
 
             var existingEndpoint = WireEndpointType.deserialize(stack.getTagElement("Connection"));
+            if(existingEndpoint != null && existingEndpoint.isOnWire(wire)) {
+                player.displayClientMessage(Lang.translate("message.connection_failed").style(ChatFormatting.RED).component(), true);
+                return;
+            }
 
             IWireEndpoint endpoint;
             if(gridPoint <= 1 && index == 0) {

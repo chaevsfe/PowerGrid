@@ -48,6 +48,11 @@ public class DeferredJunctionWireEndpoint implements IWireEndpoint {
     }
 
     @Override
+    public boolean isOnWire(BaseWireEntity entity) {
+        return entity.getUUID().equals(entityId);
+    }
+
+    @Override
     public void read(CompoundTag nbt) {
         var posArray = nbt.getIntArray("Pos");
         entityPos = new BlockPos(posArray[0], posArray[1], posArray[2]);

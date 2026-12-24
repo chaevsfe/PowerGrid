@@ -61,6 +61,12 @@ public class JunctionWireEndpoint implements IWireEndpoint {
     }
 
     @Override
+    public boolean isOnWire(BaseWireEntity entity) {
+        return entity.getEndpoint2() == null && equals(entity.getEndpoint1())
+                || entity.getEndpoint1() == null && equals(entity.getEndpoint2());
+    }
+
+    @Override
     public void read(CompoundTag nbt) {
         pos = new Vec3(
                 nbt.getFloat("X"),

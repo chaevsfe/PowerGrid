@@ -97,7 +97,7 @@ public abstract class LightBulbState implements ElectricBehaviour.SyncAppender {
 
     private void burnEffect() {
         var world = fixtureBE.getLevel();
-        if(world.isClientSide()) {
+        if(world != null && world.isClientSide()) {
             var pos = Vec3.atCenterOf(fixtureBE.getBlockPos());
             world.addParticle(ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFF), pos.x, pos.y, pos.z, 0, 0, 0);
         }

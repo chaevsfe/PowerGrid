@@ -42,6 +42,7 @@ import org.patryk3211.powergrid.electricity.sim.special.TransmissionLine;
 import org.patryk3211.powergrid.electricity.sim.special.TransmissionLinePart;
 import org.patryk3211.powergrid.electricity.sim.special.TransmissionLinePort;
 import org.patryk3211.powergrid.electricity.wire.*;
+import org.patryk3211.powergrid.electricity.wire.powercord.ICordEndpoint;
 import org.patryk3211.powergrid.network.packets.NegotiateSyncC2SPacket;
 import org.patryk3211.powergrid.network.packets.StateS2CPacket;
 import org.patryk3211.powergrid.utility.LevelKind;
@@ -720,6 +721,10 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
 
     @Nullable
     protected TransmissionLinePart tryGrabUnloadedPart(IWireEndpoint endpoint1, IWireEndpoint endpoint2, BaseWireEntity forEntity, PartId id) {
+        var outdatedPart = lineParts.get(id);
+        if(outdatedPart != null && outdatedPart.outdated)
+            outdatedPart.remove();
+
         // Try to resolve trees for correct merging of lines
         resolveTree(endpoint1);
         resolveTree(endpoint2);
@@ -898,6 +903,37 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
             owner.deferUnavailableEndpoints();
             owner.refreshOnClients();
         }
+    }
+
+    public void remakeMovedWires(Collection<TransmissionLinePart> parts) {
+        if(LevelKind.isRealClient(world))
+            return;
+        var moved = new ArrayList<TransmissionLinePart>();
+        for(var part : parts) {
+            var owner = part.owner;
+            if(owner == null && world instanceof ServerLevel serverWorld)
+                owner = part.persistentOwnerId.getEntity(serverWorld);
+            if(owner == null) {
+                part.outdated = true;
+                setDirty();
+            } else if(hasMoved(part, owner.getEndpoint1()) || hasMoved(part, owner.getEndpoint2())) {
+                moved.add(part);
+            } else if(owner.deferUnavailableEndpoints()) {
+                part.outdated = true;
+                setDirty();
+            }
+        }
+        moved.forEach(TransmissionLinePart::remove);
+        remakeWires(moved);
+    }
+
+    private boolean hasMoved(TransmissionLinePart part, IWireEndpoint endpoint) {
+        if(endpoint instanceof ICordEndpoint cord)
+            endpoint = part.persistentOwnerId instanceof ComplexId id && id.sub() == 1 ? cord.getEndpoint2() : cord.getEndpoint1();
+        if(endpoint == null || !endpoint.isValid(world))
+            return false;
+        var node = endpoint.getNode(world);
+        return node != null && node != part.getNode1() && node != part.getNode2();
     }
 
     public boolean hasUnloadedWires(IWireEndpoint endpoint) {

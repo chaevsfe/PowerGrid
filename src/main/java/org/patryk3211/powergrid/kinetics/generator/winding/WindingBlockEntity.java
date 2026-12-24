@@ -528,14 +528,18 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
             winding.sendData();
         }
         calculateElectricalParameters();
+        boolean split = false;
         for(var pos : formerParallels) {
             if(group.containsKey(pos))
                 continue;
+            split = true;
             level.getBlockEntity(pos, ModdedBlockEntities.WINDING.get()).ifPresent(winding -> {
                 if(winding.ownerPosition != null && group.containsKey(winding.ownerPosition))
                     winding.release();
             });
         }
+        if(split)
+            GlobalElectricNetworks.getWorldNetworks(level).remakeMovedWires(wires());
         for(var pos : formerOwners) {
             if(!group.containsKey(pos))
                 level.getBlockEntity(pos, ModdedBlockEntities.WINDING.get()).ifPresent(winding -> winding.rebuildParallels = true);
@@ -594,7 +598,13 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
         } else if(mainBE.ownerPosition != null) {
             // Inform the owner
             var be = level.getBlockEntity(mainBE.ownerPosition, ModdedBlockEntities.WINDING.get());
-            be.ifPresentOrElse(WindingBlockEntity::rebuildParallels, mainBE::rebuildParallels);
+            be.ifPresentOrElse(owner -> {
+                owner.rebuildParallels();
+                if(owner.worldPosition.equals(mainBE.ownerPosition) && (owner.parallelPositions == null || !owner.parallelPositions.contains(mainBE.worldPosition))) {
+                    mainBE.rebuildParallels();
+                    GlobalElectricNetworks.getWorldNetworks(level).remakeMovedWires(owner.wires());
+                }
+            }, mainBE::rebuildParallels);
         } else {
             // Simply rebuild
             mainBE.rebuildParallels();

@@ -6,6 +6,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.patryk3211.powergrid.collections.ModdedBlocks;
 import org.patryk3211.powergrid.collections.ModdedConfigs;
+import org.patryk3211.powergrid.electricity.GlobalElectricNetworks;
 import org.patryk3211.powergrid.electricity.base.ElectricBehaviour;
 import org.patryk3211.powergrid.electricity.base.IMultipartSync;
 import org.patryk3211.powergrid.electricity.base.ISynchronizedElement;
@@ -13,6 +14,7 @@ import org.patryk3211.powergrid.electricity.base.ProxyElectricBehaviour;
 import org.patryk3211.powergrid.electricity.light.fixture.AbstractLightFixtureBlockEntity;
 import org.patryk3211.powergrid.electricity.sim.SwitchedWire;
 import org.patryk3211.powergrid.electricity.sim.special.TransmissionLinePart;
+import org.patryk3211.powergrid.electricity.wire.BlockWireEndpoint;
 
 import java.util.function.Consumer;
 
@@ -25,6 +27,7 @@ public class FactoryLightBlockEntity extends AbstractLightFixtureBlockEntity imp
     private TopLevelSharedFilamentWire masterFilament;
     private BlockPos effectsPos;
     private BlockPos lastHitBlock;
+    private BlockPos controllerPos;
 
     public FactoryLightBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state, false);
@@ -73,6 +76,7 @@ public class FactoryLightBlockEntity extends AbstractLightFixtureBlockEntity imp
             if(!(be instanceof FactoryLightBlockEntity fbe))
                 continue;
             fbe.filament.setSimWire(masterFilament);
+            fbe.controllerPos = worldPosition;
         } while(state.is(getBlockState().getBlock()) && !FactoryLightBlock.isPositiveEdge(state.getValue(PART)));
     }
 
@@ -93,6 +97,7 @@ public class FactoryLightBlockEntity extends AbstractLightFixtureBlockEntity imp
                     if(!(be instanceof FactoryLightBlockEntity fbe))
                         continue;
                     filament.setSimWire(fbe.masterFilament);
+                    controllerPos = pos;
                     break;
                 }
             }
@@ -137,6 +142,19 @@ public class FactoryLightBlockEntity extends AbstractLightFixtureBlockEntity imp
             if(FactoryLightBlock.isNegativeEdge(part)) {
                 spreadFilament();
             }
+            if(shouldBeController && controllerPos != null) {
+                takeOwnWires(controllerPos);
+                controllerPos = null;
+            }
+        }
+    }
+
+    private void takeOwnWires(BlockPos formerController) {
+        var networks = GlobalElectricNetworks.getWorldNetworks(level);
+        for(int terminal = 0; terminal < 2; ++terminal) {
+            var wires = networks.findConnectedWires(new BlockWireEndpoint(formerController, terminal));
+            if(wires != null)
+                networks.remakeMovedWires(wires);
         }
     }
 

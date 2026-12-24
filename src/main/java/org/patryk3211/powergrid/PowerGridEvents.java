@@ -17,6 +17,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -62,7 +63,10 @@ public class PowerGridEvents {
 		ServerPlayerEvents.COPY_FROM.register(PowerGridEvents::playerCopy);
 		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) ->
 				GlobalElectricNetworks.dropTrackers(player, origin.dimension()));
-		UseBlockCallback.EVENT.register((player, level, hand, hit) -> WireItem.useOn(player, hand, hit.getBlockPos(), hit.getDirection()));
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			var result = WireItem.useOn(player, hand, hit.getBlockPos(), hit.getDirection());
+			return result == InteractionResult.FAIL && level.isClientSide() ? InteractionResult.CONSUME : result;
+		});
 		UseItemCallback.EVENT.register((player, level, hand) -> WireItem.use(player, hand));
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, newlyGenerated) -> chunkLoad(level, chunk.getPos()));
 		ServerChunkEvents.FULL_CHUNK_STATUS_CHANGE.register(PowerGridEvents::chunkStatusChange);

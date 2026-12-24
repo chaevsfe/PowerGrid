@@ -26,6 +26,7 @@ import dev.architectury.event.events.common.*;
 import dev.architectury.injectables.annotations.ExpectPlatform;
 import dev.architectury.registry.registries.DeferredRegister;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -44,6 +45,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.patryk3211.powergrid.circuits.components.Components;
 import org.patryk3211.powergrid.collections.*;
 import org.patryk3211.powergrid.electricity.GlobalElectricNetworks;
+import org.patryk3211.powergrid.electricity.battery.PotatoBatteryBlock;
+import org.patryk3211.powergrid.electricity.deviceconnector.DeviceConnectorBlock;
 import org.patryk3211.powergrid.electricity.deviceconnector.DeviceConnectorBlockEntity;
 import org.patryk3211.powergrid.electricity.electromagnet.recipe.MagnetizingRecipe;
 import org.patryk3211.powergrid.electricity.febridge.FEInverterBlockEntity;
@@ -52,6 +55,7 @@ import org.patryk3211.powergrid.electricity.light.string.StringLightCordRecipe;
 import org.patryk3211.powergrid.electricity.redstoneconverter.RedstoneConverterRegistry;
 import org.patryk3211.powergrid.electricity.sim.ElectricalNetwork;
 import org.patryk3211.powergrid.electricity.solarpanel.SolarPanelBlock;
+import org.patryk3211.powergrid.electricity.transformer.TransformerMediumBlock;
 import org.patryk3211.powergrid.electricity.wire.WireItem;
 import org.patryk3211.powergrid.electricity.wire.EntityWireInteraction;
 import org.patryk3211.powergrid.equipment.BoostRecipe;
@@ -212,6 +216,20 @@ public class PowerGrid {
 			if (neighbor.getBlock() instanceof SolarPanelBlock)
 				return BlockMovementChecks.CheckResult.SUCCESS;
 
+			return BlockMovementChecks.CheckResult.PASS;
+		});
+		BlockMovementChecks.registerBrittleCheck(state ->
+				state.getBlock() instanceof TransformerMediumBlock || state.getBlock() instanceof PotatoBatteryBlock || state.getBlock() instanceof DeviceConnectorBlock ?
+						BlockMovementChecks.CheckResult.SUCCESS : BlockMovementChecks.CheckResult.PASS);
+		BlockMovementChecks.registerNotSupportiveCheck((state, facing) ->
+				state.getBlock() instanceof TransformerMediumBlock ? BlockMovementChecks.CheckResult.FAIL : BlockMovementChecks.CheckResult.PASS);
+		BlockMovementChecks.registerAttachedCheck((state, world, pos, direction) -> {
+			if (state.getBlock() instanceof TransformerMediumBlock)
+				return BlockMovementChecks.CheckResult.of(TransformerMediumBlock.isPartner(state, direction));
+			if (state.getBlock() instanceof PotatoBatteryBlock)
+				return BlockMovementChecks.CheckResult.of(direction == Direction.DOWN);
+			if (state.getBlock() instanceof DeviceConnectorBlock)
+				return BlockMovementChecks.CheckResult.of(direction == state.getValue(DeviceConnectorBlock.FACING));
 			return BlockMovementChecks.CheckResult.PASS;
 		});
 	}

@@ -537,6 +537,7 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity implements Transf
                     secondController.connect(solar);
                 }
                 iter.remove();
+                controller.connectedPanelBEs.remove(pos);
             }
         }
         controller.notifyUpdate();

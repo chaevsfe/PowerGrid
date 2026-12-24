@@ -10,6 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,6 +31,7 @@ import net.minecraft.core.UUIDUtil;
 
 public class NetherTransformerBlockEntity extends ElectricBlockEntity {
     private static final Map<UUID, TransformerEntry> TRANSFORMERS = new Object2ReferenceArrayMap<>();
+    private static final int REMOVE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
     private UUID id;
     private boolean secondary;
@@ -62,8 +64,8 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
                 case 2, 3 -> -1;
                 default -> throw new IllegalStateException();
             };
-            level.setBlock(worldPosition.above(y), Blocks.AIR.defaultBlockState(), NetherTransformerBlock.UPDATE_KNOWN_SHAPE);
-            level.setBlock(worldPosition, Blocks.AIR.defaultBlockState(), NetherTransformerBlock.UPDATE_KNOWN_SHAPE);
+            level.setBlock(worldPosition.above(y), Blocks.AIR.defaultBlockState(), REMOVE_FLAGS);
+            level.setBlock(worldPosition, Blocks.AIR.defaultBlockState(), REMOVE_FLAGS);
             return;
         }
         if(id != null)
@@ -155,8 +157,8 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
                 if(!isLinked(otherLevel, otherPos, y, link))
                     return;
             }
-            otherLevel.setBlock(otherPos, Blocks.AIR.defaultBlockState(), NetherTransformerBlock.UPDATE_KNOWN_SHAPE);
-            otherLevel.setBlock(otherPos.above(y), Blocks.AIR.defaultBlockState(), NetherTransformerBlock.UPDATE_KNOWN_SHAPE);
+            otherLevel.setBlock(otherPos, Blocks.AIR.defaultBlockState(), REMOVE_FLAGS);
+            otherLevel.setBlock(otherPos.above(y), Blocks.AIR.defaultBlockState(), REMOVE_FLAGS);
         }
     }
 

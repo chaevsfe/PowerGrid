@@ -10,7 +10,16 @@
         {
           "type": "minecraft:item",
           "name": "powergrid:ceiling_tile"
-        },
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
         {
           "type": "minecraft:item",
           "name": "powergrid:solar_panel"

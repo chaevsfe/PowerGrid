@@ -86,6 +86,13 @@ public class TransformerCoilParameters {
         this.item = item;
     }
 
+    public void swapSides() {
+        if(!isDefined())
+            return;
+        terminal1 ^= 2;
+        terminal2 ^= 2;
+    }
+
     public Item getItem() {
         return item;
     }

@@ -113,6 +113,8 @@ public class TransformerMediumBlockEntity extends TransformerBlockEntity {
 
     private void moveCoils(TransformerMediumBlockEntity main) {
         if(!main.hasPrimary() && !main.hasSecondary()) {
+            primaryCoil.swapSides();
+            secondaryCoil.swapSides();
             main.primaryCoil = primaryCoil;
             main.secondaryCoil = secondaryCoil;
             main.electricBehaviour.rebuildCircuit(false);

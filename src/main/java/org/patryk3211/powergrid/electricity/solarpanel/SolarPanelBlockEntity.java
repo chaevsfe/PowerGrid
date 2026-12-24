@@ -126,9 +126,11 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity implements Transf
         while(iter.hasNext()) {
             var panel = iter.next();
             if(!panel.valid) {
-                connectedPanels.remove(panel.getBlockPos());
                 iter.remove();
-                notifyUpdate();
+                if(!panel.isChunkUnloaded()) {
+                    connectedPanels.remove(panel.getBlockPos());
+                    notifyUpdate();
+                }
             }
         }
 
@@ -345,6 +347,8 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity implements Transf
             var controllerBE = level.getBlockEntity(controller);
             if(controllerBE instanceof SolarPanelBlockEntity solar) {
                 solar.connectedPanelBEs.put(worldPosition, this);
+                if(!level.isClientSide() && solar.controller == null && solar.connectedPanels.add(worldPosition))
+                    solar.notifyUpdate();
             } else {
                 // Controller is gone.
                 controller = null;

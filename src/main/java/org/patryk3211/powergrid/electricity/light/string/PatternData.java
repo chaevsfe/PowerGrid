@@ -21,14 +21,15 @@ import net.minecraft.world.item.DyeColor;
 
 import java.util.List;
 
-public record PatternData(DyeColor[] colors) {
+public record PatternData(List<DyeColor> colors) {
     public static final Codec<PatternData> CODEC = Codec.list(DyeColor.CODEC, 1, 8)
-            .xmap(
-                    list -> new PatternData(list.toArray(DyeColor[]::new)),
-                    pattern -> List.of(pattern.colors)
-            );
+            .xmap(PatternData::new, PatternData::colors);
+
+    public PatternData {
+        colors = List.copyOf(colors);
+    }
 
     public static PatternData of(List<DyeColor> colors) {
-        return new PatternData(colors.toArray(DyeColor[]::new));
+        return new PatternData(colors);
     }
 }

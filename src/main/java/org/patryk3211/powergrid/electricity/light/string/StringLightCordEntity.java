@@ -73,10 +73,7 @@ public class StringLightCordEntity extends CordEntity {
         entity.setItem(item.getItem(), item.getCount());
         var pattern = item.get(ModdedDataComponents.LIGHT_PATTERN);
         if(pattern != null){
-            entity.colorPattern = new int[pattern.colors().length];
-            for(int i = 0; i < pattern.colors().length; ++i) {
-                entity.colorPattern[i] = pattern.colors()[i].getTextureDiffuseColor();
-            }
+            entity.colorPattern = pattern.colors().stream().mapToInt(DyeColor::getTextureDiffuseColor).toArray();
         }
 
         entity.resistanceOverride = resistance;

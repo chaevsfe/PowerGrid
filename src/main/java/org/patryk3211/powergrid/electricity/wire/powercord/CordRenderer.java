@@ -68,9 +68,10 @@ public class CordRenderer<T extends CordEntity, S extends CordRenderState> exten
             case DOWN -> y -= 3 / 16f;
             case UP -> y += 3 / 16f;
         }
-        plugs.add(CachedBuffers.partialFacing(ModdedPartialModels.PLUG, referenceState, facing)
+        plugs.add(CachedBuffers.partial(ModdedPartialModels.PLUG, referenceState)
                 .light(light)
                 .translate((float) x, (float) y, (float) z)
+                .rotateToFace(facing)
                 .extractRenderState());
     }
 

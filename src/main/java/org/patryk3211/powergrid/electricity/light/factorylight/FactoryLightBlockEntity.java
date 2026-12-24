@@ -266,4 +266,10 @@ public class FactoryLightBlockEntity extends AbstractLightFixtureBlockEntity imp
             consumer.accept(fbe.electricBehaviour);
         } while(state.is(getBlockState().getBlock()) && !FactoryLightBlock.isPositiveEdge(state.getValue(PART)));
     }
+
+    @Override
+    public void invalidate() {
+        super.invalidate();
+        filament.setSimWire(null);
+    }
 }

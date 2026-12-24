@@ -59,7 +59,7 @@ public class FactoryLightBlockEntity extends AbstractLightFixtureBlockEntity imp
     @Override
     public ElectricBehaviour specifyElectricBehaviour() {
         int part = getBlockState().getValue(PART);
-        if(part != 0 && part != 1)
+        if(part != 0 && !FactoryLightBlock.isNegativeEdge(part))
             return new ProxyElectricBehaviour(this, this::getController);
         return super.specifyElectricBehaviour();
     }

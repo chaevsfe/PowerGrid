@@ -59,6 +59,7 @@ public class PowerGridClient {
 		ClientPlayerEvent.CLIENT_PLAYER_JOIN.register(PowerGridClient::clientJoin);
 		ClientTickEvent.CLIENT_LEVEL_PRE.register(GlobalElectricNetworks::preTick);
 		ClientTickEvent.CLIENT_LEVEL_POST.register(TerminalHandler::tick);
+		ClientTickEvent.CLIENT_PRE.register(ClientWireInteractions::alternatePlacementCheck);
 		ClientTickEvent.CLIENT_POST.register(PowerGridClient::clientTick);
 		ClientPlayerEvent.CLIENT_PLAYER_RESPAWN.register(PowerGridClient::clientRespawn);
 		ClientTooltipEvent.ITEM.register(WireItem::tooltip);
@@ -75,8 +76,6 @@ public class PowerGridClient {
 	private static EventResult keyPress(Minecraft client, int keyCode, int scanCode, int action, int modifiers) {
 		if(client.player == null || client.level == null)
 			return EventResult.pass();
-		if(ModdedKeys.ALTERNATE_WIRE_PLACEMENT.matchesKey(keyCode, scanCode))
-			ClientWireInteractions.alternatePlacementCheck(client, action);
 		if(client.options.keyUse.matches(keyCode, scanCode) && ClientWireInteractions.cutClearCheck(client))
 			return EventResult.interruptTrue();
 		return EventResult.pass();
@@ -85,8 +84,6 @@ public class PowerGridClient {
 	private static EventResult mousePress(Minecraft client, int button, int action, int mods) {
 		if(client.player == null || client.level == null)
 			return EventResult.pass();
-		if(ModdedKeys.ALTERNATE_WIRE_PLACEMENT.matchesMouse(button))
-			ClientWireInteractions.alternatePlacementCheck(client, action);
 		if(client.options.keyUse.matchesMouse(button) && ClientWireInteractions.cutClearCheck(client))
 			return EventResult.interruptTrue();
 		return EventResult.pass();

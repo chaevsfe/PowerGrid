@@ -20,6 +20,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -30,8 +31,8 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
-import org.lwjgl.glfw.GLFW;
 import org.patryk3211.powergrid.collections.ModdedItems;
+import org.patryk3211.powergrid.collections.ModdedKeys;
 import org.patryk3211.powergrid.collections.ModdedPackets;
 import org.patryk3211.powergrid.electricity.wire.powercord.CordEntity;
 import org.patryk3211.powergrid.network.packets.AlternatePlacementStatusC2SPacket;
@@ -49,6 +50,7 @@ public class ClientWireInteractions {
     private static final RandomSource r = RandomSource.create();
 
     private static boolean alternatePlacementStatus = false;
+    private static LocalPlayer alternatePlacementPlayer = null;
 
     public static void clientTick() {
         var mc = Minecraft.getInstance();
@@ -185,20 +187,21 @@ public class ClientWireInteractions {
         return InteractionResult.SUCCESS;
     }
 
-    public static void alternatePlacementCheck(Minecraft client, int action) {
-        var stack = client.player.getMainHandItem();
-        if(!IWire.isWire(client.level, stack.getItem()) || stack.getTagElement("Connection") == null) {
-            if(alternatePlacementStatus) {
-                alternatePlacementStatus = false;
-                ModdedPackets.sendToServer(new AlternatePlacementStatusC2SPacket(false));
-            }
+    public static void alternatePlacementCheck(Minecraft client) {
+        if(client.player == null || client.level == null) {
+            alternatePlacementPlayer = null;
+            alternatePlacementStatus = false;
             return;
         }
-        // Update alternate placement status
-        if(action == GLFW.GLFW_PRESS || action == GLFW.GLFW_RELEASE) {
-            alternatePlacementStatus = action == GLFW.GLFW_PRESS;
-            ModdedPackets.sendToServer(new AlternatePlacementStatusC2SPacket(alternatePlacementStatus));
-        }
+        var stack = client.player.getMainHandItem();
+        boolean status = ModdedKeys.ALTERNATE_WIRE_PLACEMENT.isPressed()
+                && stack.getTagElement("Connection") != null
+                && IWire.isWire(client.level, stack.getItem());
+        if(status == alternatePlacementStatus && client.player == alternatePlacementPlayer)
+            return;
+        alternatePlacementPlayer = client.player;
+        alternatePlacementStatus = status;
+        ModdedPackets.sendToServer(new AlternatePlacementStatusC2SPacket(status));
     }
 
     public static InteractionResult cordInteraction(CordEntity entity) {

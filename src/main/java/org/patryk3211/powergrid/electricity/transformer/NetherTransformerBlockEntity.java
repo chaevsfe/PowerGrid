@@ -143,18 +143,26 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
                 case 2, 3 -> -1;
                 default -> throw new IllegalStateException();
             };
-            if(otherLevel.getBlockState(otherPos).is(state.getBlock()) && otherLevel.getBlockState(otherPos.above(y)).is(state.getBlock())) {
-                otherLevel.setBlock(otherPos, Blocks.AIR.defaultBlockState(), NetherTransformerBlock.UPDATE_KNOWN_SHAPE);
-                otherLevel.setBlock(otherPos.above(y), Blocks.AIR.defaultBlockState(), NetherTransformerBlock.UPDATE_KNOWN_SHAPE);
-            } else {
+            var link = id;
+            if(link == null && level.getBlockEntity(worldPosition.above(y)) instanceof NetherTransformerBlockEntity half)
+                link = half.id;
+            if(link == null)
+                return;
+            if(!isLinked(otherLevel, otherPos, y, link)) {
                 // Try the opposite face
                 otherPos = otherPos.relative(otherSide.face().getFace(), 2);
-                if(otherLevel.getBlockState(otherPos).is(state.getBlock()) && otherLevel.getBlockState(otherPos.above(y)).is(state.getBlock())) {
-                    otherLevel.setBlock(otherPos, Blocks.AIR.defaultBlockState(), NetherTransformerBlock.UPDATE_KNOWN_SHAPE);
-                    otherLevel.setBlock(otherPos.above(y), Blocks.AIR.defaultBlockState(), NetherTransformerBlock.UPDATE_KNOWN_SHAPE);
-                }
+                if(!isLinked(otherLevel, otherPos, y, link))
+                    return;
             }
+            otherLevel.setBlock(otherPos, Blocks.AIR.defaultBlockState(), NetherTransformerBlock.UPDATE_KNOWN_SHAPE);
+            otherLevel.setBlock(otherPos.above(y), Blocks.AIR.defaultBlockState(), NetherTransformerBlock.UPDATE_KNOWN_SHAPE);
         }
+    }
+
+    private static boolean isLinked(ServerLevel level, BlockPos pos, int y, UUID link) {
+        return level.getBlockEntity(pos) instanceof NetherTransformerBlockEntity half1 &&
+                level.getBlockEntity(pos.above(y)) instanceof NetherTransformerBlockEntity half2 &&
+                (link.equals(half1.id) || link.equals(half2.id));
     }
 
     public void link(UUID id, boolean secondary) {

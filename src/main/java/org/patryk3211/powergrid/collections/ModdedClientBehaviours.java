@@ -17,6 +17,7 @@
 package org.patryk3211.powergrid.collections;
 
 import com.zurrtum.create.client.AllBlockEntityBehaviours;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.audio.KineticAudioBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.GeneratingKineticTooltipBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.KineticTooltipBehaviour;
 import net.fabricmc.api.EnvType;
@@ -85,6 +86,18 @@ public class ModdedClientBehaviours {
         AllBlockEntityBehaviours.add(ModdedBlockEntities.RHEOSTAT.get(), ModdedTooltipBehaviours.Kinetic::new);
         AllBlockEntityBehaviours.add(ModdedBlockEntities.VARIAC.get(), ModdedTooltipBehaviours.Kinetic::new);
         AllBlockEntityBehaviours.add(ModdedBlockEntities.HV_BREAKER.get(), ModdedTooltipBehaviours.Kinetic::new);
+
+        AllBlockEntityBehaviours.add(ModdedBlockEntities.ELECTRIC_MOTOR.get(), KineticAudioBehaviour::new);
+        AllBlockEntityBehaviours.add(ModdedBlockEntities.CONSTANT_SPEED_MOTOR.get(), KineticAudioBehaviour::new);
+        AllBlockEntityBehaviours.add(ModdedBlockEntities.SERVO.get(), KineticAudioBehaviour::new);
+        AllBlockEntityBehaviours.add(ModdedBlockEntities.GENERATOR_CLUTCH.get(), KineticAudioBehaviour::new);
+        AllBlockEntityBehaviours.add(ModdedBlockEntities.HV_SWITCH.get(), KineticAudioBehaviour::new);
+        AllBlockEntityBehaviours.add(ModdedBlockEntities.HV_BREAKER.get(), KineticAudioBehaviour::new);
+        AllBlockEntityBehaviours.add(ModdedBlockEntities.PUNCH_CARD_READER.get(), KineticAudioBehaviour::new);
+        AllBlockEntityBehaviours.add(ModdedBlockEntities.SOLAR_PANEL_BEARING.get(), KineticAudioBehaviour::new);
+        AllBlockEntityBehaviours.add(ModdedBlockEntities.PLOTTER.get(), KineticAudioBehaviour::new);
+        AllBlockEntityBehaviours.add(ModdedBlockEntities.RHEOSTAT.get(), KineticAudioBehaviour::new);
+        AllBlockEntityBehaviours.add(ModdedBlockEntities.VARIAC.get(), KineticAudioBehaviour::new);
 
         AllBlockEntityBehaviours.add(ModdedBlockEntities.VOLTAGE_METER.get(), ModdedTooltipBehaviours.Device::new);
         AllBlockEntityBehaviours.add(ModdedBlockEntities.CURRENT_METER.get(), ModdedTooltipBehaviours.Device::new);

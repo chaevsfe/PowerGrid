@@ -269,6 +269,12 @@ public class FactoryLightBlockEntity extends AbstractLightFixtureBlockEntity imp
     }
 
     @Override
+    public void invalidate() {
+        super.invalidate();
+        filament.setSimWire(null);
+    }
+
+    @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         removeLights();
         super.preRemoveSideEffects(pos, state);

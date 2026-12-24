@@ -98,6 +98,7 @@ public class StringLightCordEntity extends CordEntity {
     protected void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
         nbt.putFloat("Filament", filamentTemperature);
+        nbt.putBoolean("Lit", state);
         if(colorPattern != null)
             nbt.putIntArray("Pattern", colorPattern);
     }
@@ -106,6 +107,7 @@ public class StringLightCordEntity extends CordEntity {
     protected void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
         filamentTemperature = nbt.getFloat("Filament");
+        state = nbt.getBoolean("Lit");
         if(nbt.contains("Pattern")) {
             colorPattern = nbt.getIntArray("Pattern");
             if (colorPattern.length == 0) {

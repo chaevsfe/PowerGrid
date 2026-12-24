@@ -17,6 +17,7 @@
 package org.patryk3211.powergrid.network.packets;
 
 import org.patryk3211.powergrid.compat.sable.SableCompanion;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,6 +26,7 @@ import org.patryk3211.powergrid.PowerGrid;
 import org.patryk3211.powergrid.collections.ModdedDataComponents;
 import org.patryk3211.powergrid.electricity.wire.*;
 import org.patryk3211.powergrid.network.C2SPacket;
+import org.patryk3211.powergrid.utility.Lang;
 
 public class BlockWireAttachC2SPacket implements C2SPacket {
     public final int entityId;
@@ -89,6 +91,10 @@ public class BlockWireAttachC2SPacket implements C2SPacket {
         var existingEndpoint = stack.getOrDefault(ModdedDataComponents.CONNECTION_DATA, WireConnection.EMPTY).endpoint();
         if(existingEndpoint != null && existingEndpoint.getSubLevel(player.level()) != SableCompanion.INSTANCE.getContaining(entity))
             return;
+        if(existingEndpoint != null && existingEndpoint.isOnWire(wire)) {
+            player.sendOverlayMessage(Lang.translate("message.connection_failed").style(ChatFormatting.RED).component());
+            return;
+        }
 
         IWireEndpoint endpoint;
         if(gridPoint <= 1 && index == 0) {

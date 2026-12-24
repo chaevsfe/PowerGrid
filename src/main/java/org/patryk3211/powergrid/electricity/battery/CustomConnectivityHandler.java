@@ -240,9 +240,8 @@ public class CustomConnectivityHandler {
 
                     extraData = be.modifyExtraData(extraData);
 
-                    be.inheritEnergy(part);
-
                     splitMultiAndInvalidate(part, cache, false);
+                    be.inheritEnergy(part);
                     part.setController(origin);
                     part.preventConnectivityUpdate();
                     cache.put(pos, be);

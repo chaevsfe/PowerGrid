@@ -39,6 +39,10 @@ public interface IWireEndpoint {
     @NotNull
     Vec3 getExactPosition(Level world);
 
+    default boolean isOnWire(BaseWireEntity entity) {
+        return false;
+    }
+
     // TODO: Implement for other endpoints
     default boolean isValid(Level world) {
         return true;

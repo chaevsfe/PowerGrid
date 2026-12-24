@@ -55,6 +55,11 @@ public class BlockWireEntityEndpoint implements IWireEndpoint {
     }
 
     @Override
+    public boolean isOnWire(BaseWireEntity entity) {
+        return entity.getUUID().equals(entityId);
+    }
+
+    @Override
     public void read(CompoundTag nbt) {
         entityId = nbt.read("Id", UUIDUtil.CODEC).orElse(null);
         entityPos = nbt.read("Pos", BlockPos.CODEC).orElse(null);

@@ -422,7 +422,11 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
         if(world.isClientSide())
             return null;
 
+        if(segmentIndex < 0 || segmentIndex >= segments.size())
+            return null;
         var segment = segments.get(segmentIndex);
+        if(segmentPoint < 0 || segmentPoint > segment.gridLength)
+            return null;
 
         var junctionPos = segment.start.relative(segment.direction, segmentPoint / 16f);
         var junction = new JunctionWireEndpoint(junctionPos);
@@ -432,7 +436,7 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
         wire2.setItem(getItem(), 0);
         var splitSegment = new Point(segment.direction, segment.gridLength - segmentPoint);
         wire2.segments.add(splitSegment);
-        this.segments.set(segmentIndex, new Point(segment.direction, segmentPoint - 1));
+        this.segments.set(segmentIndex, new Point(segment.direction, Math.max(segmentPoint - 1, 0)));
         float movedLength = splitSegment.length();
 
         int removeCount = segments.size() - segmentIndex - 1;

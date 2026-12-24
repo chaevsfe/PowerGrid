@@ -21,6 +21,7 @@ import com.simibubi.create.api.contraption.BlockMovementChecks;
 import com.simibubi.create.api.registry.CreateRegistries;
 import com.simibubi.create.content.kinetics.fan.processing.FanProcessingType;
 import com.simibubi.create.infrastructure.config.AllConfigs;
+import dev.architectury.event.EventResult;
 import dev.architectury.event.events.common.*;
 import dev.architectury.injectables.annotations.ExpectPlatform;
 import dev.architectury.registry.registries.DeferredRegister;
@@ -99,7 +100,10 @@ public class PowerGrid {
 		PlayerEvent.PLAYER_JOIN.register(PowerGrid::playerJoin);
 		PlayerEvent.PLAYER_QUIT.register(PowerGrid::playerQuit);
 		PlayerEvent.CHANGE_DIMENSION.register(PowerGrid::playerChangeDimension);
-		InteractionEvent.RIGHT_CLICK_BLOCK.register(WireItem::useOn);
+		InteractionEvent.RIGHT_CLICK_BLOCK.register((player, hand, pos, direction) -> {
+			var result = WireItem.useOn(player, hand, pos, direction);
+			return result.isFalse() && player.level().isClientSide ? EventResult.interruptTrue() : result;
+		});
 		InteractionEvent.RIGHT_CLICK_ITEM.register(WireItem::use);
     TickEvent.PLAYER_PRE.register(PowerGrid::playerPre);
 	}

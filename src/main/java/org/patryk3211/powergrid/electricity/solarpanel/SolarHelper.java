@@ -135,8 +135,7 @@ public class SolarHelper {
                 if (!state.isAir()) {
                     if (!state.isCollisionShapeFullBlock(level, pos) && state.getBlock() != Blocks.WATER) {
                         VoxelShape shape = state.getShape(level, pos);
-                        if (shape.isEmpty()) continue;
-                        BlockHitResult hit = shape.clip(start, end, pos);
+                        BlockHitResult hit = shape.isEmpty() ? null : shape.clip(start, end, pos);
                         if (hit != null) {
                             hits.add(new DDAHit(pos, null));
                             if (showDebugLines) debugLines(serverWorld, pos, ParticleTypes.FLAME);

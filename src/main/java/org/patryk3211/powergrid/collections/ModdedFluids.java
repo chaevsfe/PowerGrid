@@ -121,6 +121,11 @@ public class ModdedFluids {
         }
 
         @Override
+        public int getDropOff(LevelReader level) {
+            return 1;
+        }
+
+        @Override
         protected float getExplosionResistance() {
             return 100f;
         }
@@ -139,6 +144,11 @@ public class ModdedFluids {
         @Override
         public int getSlopeFindDistance(LevelReader level) {
             return 4;
+        }
+
+        @Override
+        public int getDropOff(LevelReader level) {
+            return 1;
         }
 
         @Override

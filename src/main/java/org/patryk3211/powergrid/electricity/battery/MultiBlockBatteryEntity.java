@@ -392,6 +392,12 @@ public class MultiBlockBatteryEntity extends BatteryBlockEntity implements IMult
     }
 
     @Override
+    public int getCurrentValue() {
+        var controller = getControllerBE();
+        return controller == null || controller == this ? super.getCurrentValue() : controller.getCurrentValue();
+    }
+
+    @Override
     public void setCapacitySize(int blocks) {
         capacity = spec.getMaxCharge() * blocks;
     }

@@ -37,6 +37,7 @@ public class MultiBlockBatteryEntity extends BatteryBlockEntity implements IMult
     protected int height = 1;
     protected boolean updateConnectivity;
     private boolean rewire;
+    private int lastSignal = -1;
 
     protected BlockPos lastKnownPos;
     protected BlockPos controller;
@@ -167,10 +168,23 @@ public class MultiBlockBatteryEntity extends BatteryBlockEntity implements IMult
         if (updateConnectivity)
             updateConnectivity();
 
+        if(!level.isClientSide() && isController())
+            updateComparators();
+
         if(level.isClientSide && rewire) {
             updateBehaviour();
             rewire = false;
         }
+    }
+
+    private void updateComparators() {
+        var state = getBlockState();
+        int signal = state.getAnalogOutputSignal(level, worldPosition);
+        if(signal == lastSignal)
+            return;
+        lastSignal = signal;
+        for(var pos : BlockPos.betweenClosed(worldPosition, worldPosition.offset(width - 1, height - 1, width - 1)))
+            level.updateNeighbourForOutputSignal(pos, state.getBlock());
     }
 
     private void onPositionChanged() {
@@ -225,6 +239,7 @@ public class MultiBlockBatteryEntity extends BatteryBlockEntity implements IMult
         controller = null;
         width = 1;
         height = 1;
+        lastSignal = -1;
         updateBehaviour();
         notifyUpdate();
     }
@@ -323,6 +338,7 @@ public class MultiBlockBatteryEntity extends BatteryBlockEntity implements IMult
     @Override
     public void notifyMultiUpdated() {
         if(isController()) {
+            lastSignal = -1;
             capacity = spec.getMaxCharge() * getSize();
             updateThermals();
             updateParameters();

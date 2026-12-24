@@ -619,7 +619,9 @@ public class ModdedBlocks {
                     tables.add(block, b -> LootTable.lootTable()
                             .withPool(LootPool.lootPool()
                                     .when(ExplosionCondition.survivesExplosion())
-                                    .add(LootItem.lootTableItem(CEILING_TILE))
+                                    .add(LootItem.lootTableItem(CEILING_TILE)))
+                            .withPool(LootPool.lootPool()
+                                    .when(ExplosionCondition.survivesExplosion())
                                     .add(LootItem.lootTableItem(FACTORY_LIGHT)))))
             .register();
 
@@ -631,7 +633,9 @@ public class ModdedBlocks {
                     tables.add(block, b -> LootTable.lootTable()
                             .withPool(LootPool.lootPool()
                                     .when(ExplosionCondition.survivesExplosion())
-                                    .add(LootItem.lootTableItem(CEILING_TILE))
+                                    .add(LootItem.lootTableItem(CEILING_TILE)))
+                            .withPool(LootPool.lootPool()
+                                    .when(ExplosionCondition.survivesExplosion())
                                     .add(LootItem.lootTableItem(WIRE_CONNECTOR)))))
             .register();
 
@@ -643,7 +647,9 @@ public class ModdedBlocks {
                     tables.add(block, b -> LootTable.lootTable()
                             .withPool(LootPool.lootPool()
                                     .when(ExplosionCondition.survivesExplosion())
-                                    .add(LootItem.lootTableItem(CEILING_TILE))
+                                    .add(LootItem.lootTableItem(CEILING_TILE)))
+                            .withPool(LootPool.lootPool()
+                                    .when(ExplosionCondition.survivesExplosion())
                                     .add(LootItem.lootTableItem(CORD_JUNCTION)))))
             .register();
 
@@ -997,7 +1003,9 @@ public class ModdedBlocks {
                     tables.add(block, b -> LootTable.lootTable()
                             .withPool(LootPool.lootPool()
                                     .when(ExplosionCondition.survivesExplosion())
-                                    .add(LootItem.lootTableItem(CEILING_TILE))
+                                    .add(LootItem.lootTableItem(CEILING_TILE)))
+                            .withPool(LootPool.lootPool()
+                                    .when(ExplosionCondition.survivesExplosion())
                                     .add(LootItem.lootTableItem(SOLAR_PANEL)))))
             .register();
 

@@ -14,6 +14,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -242,6 +244,27 @@ public class FactoryLightBlock extends HorizontalAxisElectricBlock implements IA
         if(params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof FactoryLightBlockEntity be && !be.getBulbDrop().isEmpty())
             drops.add(be.getBulbDrop());
         return drops;
+    }
+
+    @Override
+    public BlockState rotate(BlockState state, Rotation rot) {
+        var facing = rot.rotate(Direction.get(Direction.AxisDirection.POSITIVE, state.getValue(HORIZONTAL_AXIS)));
+        int part = state.getValue(PART);
+        if(part != 0) {
+            boolean flipped = facing.getAxisDirection() == Direction.AxisDirection.NEGATIVE;
+            if(isCenter(part))
+                part = getCenter(facing.getAxis());
+            else if(isNegativeEdge(part) != flipped)
+                part = getNegativeEdge(facing.getAxis());
+            else
+                part = getPositiveEdge(facing.getAxis());
+        }
+        return state.setValue(HORIZONTAL_AXIS, facing.getAxis()).setValue(PART, part);
+    }
+
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirrorIn) {
+        return state.rotate(mirrorIn.getRotation(Direction.get(Direction.AxisDirection.POSITIVE, state.getValue(HORIZONTAL_AXIS))));
     }
 
     @Override

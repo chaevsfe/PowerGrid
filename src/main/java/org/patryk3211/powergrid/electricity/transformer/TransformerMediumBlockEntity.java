@@ -24,6 +24,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.collections.ModdedConfigs;
@@ -100,10 +101,35 @@ public class TransformerMediumBlockEntity extends TransformerBlockEntity {
     public void tick() {
         if(isMain()) {
             super.tick();
-        } else if(thermalBehaviour != null) {
+            return;
+        }
+        if(primaryCoil != null && !level.isClientSide())
+            getMain().ifPresent(this::moveCoils);
+        if(thermalBehaviour != null) {
             getMain().ifPresent(be -> thermalBehaviour.track(be.thermalBehaviour));
             thermalBehaviour.tick();
         }
+    }
+
+    private void moveCoils(TransformerMediumBlockEntity main) {
+        if(!main.hasPrimary() && !main.hasSecondary()) {
+            main.primaryCoil = primaryCoil;
+            main.secondaryCoil = secondaryCoil;
+            main.electricBehaviour.rebuildCircuit(false);
+            main.notifyUpdate();
+        }
+        primaryCoil = null;
+        secondaryCoil = null;
+        notifyUpdate();
+    }
+
+    @Override
+    protected void read(ValueInput tag, boolean clientPacket) {
+        if(!isMain() && primaryCoil == null && (tag.child("Primary").isPresent() || tag.child("Secondary").isPresent())) {
+            primaryCoil = new TransformerCoilParameters();
+            secondaryCoil = new TransformerCoilParameters();
+        }
+        super.read(tag, clientPacket);
     }
 
     @Override

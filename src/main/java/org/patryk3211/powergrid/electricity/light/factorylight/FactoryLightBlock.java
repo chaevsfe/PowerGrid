@@ -9,6 +9,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -160,38 +161,36 @@ public class FactoryLightBlock extends HorizontalAxisElectricBlock implements IA
 
         int part = state.getValue(PART);
 
-        if (neighborState.is(this)) {
-            if (neighborState.getValue(HORIZONTAL_AXIS) == direction.getAxis()) {
+        if (neighborState.is(this) && neighborState.getValue(HORIZONTAL_AXIS) == direction.getAxis()) {
 
-                int nPart = neighborState.getValue(PART);
-                var axis = direction.getAxis();
-                var axisDir = direction.getAxisDirection();
+            int nPart = neighborState.getValue(PART);
+            var axis = direction.getAxis();
+            var axisDir = direction.getAxisDirection();
 
-                if (part == 0 && axisDir == Direction.AxisDirection.POSITIVE &&
-                        (isPositiveEdge(nPart) || isCenter(nPart))) {
+            if (part == 0 && axisDir == Direction.AxisDirection.POSITIVE &&
+                    (isPositiveEdge(nPart) || isCenter(nPart))) {
 
-                    return state.setValue(HORIZONTAL_AXIS, axis)
-                            .setValue(PART, getNegativeEdge(axis));
+                return state.setValue(HORIZONTAL_AXIS, axis)
+                        .setValue(PART, getNegativeEdge(axis));
 
-                } else if (part == 0 && axisDir == Direction.AxisDirection.NEGATIVE &&
-                        (isNegativeEdge(nPart) || isCenter(nPart))) {
+            } else if (part == 0 && axisDir == Direction.AxisDirection.NEGATIVE &&
+                    (isNegativeEdge(nPart) || isCenter(nPart))) {
 
-                    return state.setValue(HORIZONTAL_AXIS, axis)
-                            .setValue(PART, getPositiveEdge(axis));
+                return state.setValue(HORIZONTAL_AXIS, axis)
+                        .setValue(PART, getPositiveEdge(axis));
 
-                } else if (isNegativeEdge(part) && axisDir == Direction.AxisDirection.NEGATIVE &&
-                        (isNegativeEdge(nPart) || isCenter(nPart))) {
+            } else if (isNegativeEdge(part) && axisDir == Direction.AxisDirection.NEGATIVE &&
+                    (isNegativeEdge(nPart) || isCenter(nPart))) {
 
-                    return state.setValue(PART, getCenter(axis));
+                return state.setValue(PART, getCenter(axis));
 
-                } else if (isPositiveEdge(part) && axisDir == Direction.AxisDirection.POSITIVE &&
-                        (isPositiveEdge(nPart) || isCenter(nPart))) {
+            } else if (isPositiveEdge(part) && axisDir == Direction.AxisDirection.POSITIVE &&
+                    (isPositiveEdge(nPart) || isCenter(nPart))) {
 
-                    return state.setValue(PART, getCenter(axis));
-                }
+                return state.setValue(PART, getCenter(axis));
             }
 
-        } else if (neighborState.is(Blocks.AIR)) {
+        } else if (neighborState.is(Blocks.AIR) || neighborState.is(this)) {
 
             var axis = state.getValue(HORIZONTAL_AXIS);
 
@@ -244,6 +243,17 @@ public class FactoryLightBlock extends HorizontalAxisElectricBlock implements IA
         if(params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof FactoryLightBlockEntity be && !be.getBulbDrop().isEmpty())
             drops.add(be.getBulbDrop());
         return drops;
+    }
+
+    @Override
+    public BlockState getRotatedBlockState(BlockState originalState, Direction targetedFace) {
+        var rotated = super.getRotatedBlockState(originalState, targetedFace);
+        return rotated == originalState ? rotated : rotated.setValue(PART, 0);
+    }
+
+    @Override
+    public BlockState updateAfterWrenched(BlockState newState, UseOnContext context) {
+        return newState;
     }
 
     @Override

@@ -123,6 +123,11 @@ public class TransformerSmallBlock extends TransformerBlock implements IBE<Trans
     }
 
     @Override
+    public BlockState rotate(BlockState state, Rotation rot) {
+        return state.setValue(HORIZONTAL_AXIS, rot.rotate(Direction.get(Direction.AxisDirection.POSITIVE, state.getValue(HORIZONTAL_AXIS))).getAxis());
+    }
+
+    @Override
     public Class<TransformerSmallBlockEntity> getBlockEntityClass() {
         return TransformerSmallBlockEntity.class;
     }

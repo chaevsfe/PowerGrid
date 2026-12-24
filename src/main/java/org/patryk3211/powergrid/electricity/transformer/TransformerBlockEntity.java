@@ -138,7 +138,7 @@ public abstract class TransformerBlockEntity extends ElectricBlockEntity impleme
             rebuild |= secondaryCoil.clear();
         }
 
-        if(rebuild) {
+        if(rebuild && electricBehaviour != null) {
             electricBehaviour.rebuildCircuit(false);
             tag.remove("Rebuild");
         }

@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.objects.Object2ReferenceArrayMap;
 import com.zurrtum.create.catnip.math.BlockFace;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
@@ -34,6 +35,7 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
     private static final int REMOVE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
     private UUID id;
+    private GlobalPos linkedAt;
     private boolean secondary;
 
     private SplitTransformerControllerWire wire;
@@ -66,9 +68,19 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
             };
             level.setBlock(worldPosition.above(y), Blocks.AIR.defaultBlockState(), REMOVE_FLAGS);
             level.setBlock(worldPosition, Blocks.AIR.defaultBlockState(), REMOVE_FLAGS);
-            return;
         }
-        if(id != null)
+    }
+
+    @Override
+    public void paused() {
+        super.paused();
+        unregister();
+    }
+
+    @Override
+    public void unpaused() {
+        super.unpaused();
+        if(id != null && level instanceof ServerLevel)
             register();
     }
 
@@ -90,6 +102,7 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
         if(id == null || clientPacket)
             return;
         tag.store("Link", UUIDUtil.CODEC, id);
+        tag.storeNullable("LinkedAt", GlobalPos.CODEC, linkedAt);
         tag.putBoolean("Secondary", secondary);
 
         var avgData = tag.list("TrAvgDat", Codec.DOUBLE);
@@ -107,6 +120,7 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
             return;
         boolean registered = unregister();
         id = storedId.get();
+        linkedAt = tag.read("LinkedAt", GlobalPos.CODEC).orElse(null);
         secondary = tag.getBooleanOr("Secondary", false);
         if(registered)
             register();
@@ -120,8 +134,8 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
     }
 
     @Override
-    public void remove() {
-        super.remove();
+    public void invalidate() {
+        super.invalidate();
         unregister();
     }
 
@@ -146,10 +160,11 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
                 case 2, 3 -> -1;
                 default -> throw new IllegalStateException();
             };
-            var link = id;
-            if(link == null && level.getBlockEntity(worldPosition.above(y)) instanceof NetherTransformerBlockEntity half)
-                link = half.id;
-            if(link == null)
+            var holder = this;
+            if(id == null && level.getBlockEntity(worldPosition.above(y)) instanceof NetherTransformerBlockEntity half)
+                holder = half;
+            var link = holder.id;
+            if(link == null || holder.isCopy() || holder.isOutranked())
                 return;
             if(!isLinked(otherLevel, otherPos, y, link)) {
                 // Try the opposite face
@@ -169,9 +184,31 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
     }
 
     public void link(UUID id, boolean secondary) {
+        unregister();
         this.id = id;
+        this.linkedAt = here();
         this.secondary = secondary;
-        register();
+        if(!electricBehaviour.isPaused())
+            register();
+        setChanged();
+    }
+
+    private GlobalPos here() {
+        return GlobalPos.of(level.dimension(), worldPosition);
+    }
+
+    private boolean isCopy() {
+        return linkedAt != null && !linkedAt.equals(here());
+    }
+
+    private boolean isOutranked() {
+        var entry = TRANSFORMERS.get(id);
+        return entry != null && entry.getOwner(secondary) != null && entry.getOwner(secondary) != this;
+    }
+
+    private void forgetLink() {
+        id = null;
+        linkedAt = null;
         setChanged();
     }
 
@@ -179,15 +216,25 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
         var entry = TRANSFORMERS.computeIfAbsent(id, $ -> new TransformerEntry());
         var owner = entry.getOwner(secondary);
         if(owner != null && owner != this && !owner.isRemoved() && owner.level.getServer() == level.getServer()) {
-            id = null;
-            setChanged();
-            return;
+            if(isCopy()) {
+                forgetLink();
+                return;
+            }
+            if(!owner.isCopy())
+                return;
+            owner.forgetLink();
         }
         entry.setOwner(secondary, this);
         entry.setWire(secondary, wire);
+        if(linkedAt == null) {
+            linkedAt = here();
+            setChanged();
+        }
     }
 
     private boolean unregister() {
+        if(id == null)
+            return false;
         var entry = TRANSFORMERS.get(id);
         if(entry == null || entry.getOwner(secondary) != this)
             return false;

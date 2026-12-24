@@ -345,8 +345,9 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
         assert !level.isClientSide || isVirtual() : "Parallel block entity collection can only occur on server";
         if(otherMain == this)
             return;
-        if(adding && ModdedConfigs.logsEnabled()) {
-            PowerGrid.LOGGER.warn("Prevented recursive add at {}", getBlockPos());
+        if(adding) {
+            if(ModdedConfigs.logsEnabled())
+                PowerGrid.LOGGER.warn("Prevented recursive add at {}", getBlockPos());
             return;
         }
         adding = true;

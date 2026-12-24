@@ -403,10 +403,11 @@ public class MultiBlockBatteryEntity extends BatteryBlockEntity implements IMult
 
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        var wires = GlobalElectricNetworks.getWorldNetworks(level).findConnectedWires(getElectricBehaviour());
         super.preRemoveSideEffects(pos, state);
-        level.removeBlockEntity(pos);
+        var networks = GlobalElectricNetworks.getWorldNetworks(level);
+        var wires = networks.findConnectedWires(getElectricBehaviour());
         CustomConnectivityHandler.splitMulti(this);
-        wires.forEach(TransmissionLinePart::refreshEndpointNodes);
+        networks.remakeWires(wires);
+        level.removeBlockEntity(pos);
     }
 }

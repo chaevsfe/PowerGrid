@@ -486,6 +486,8 @@ public class WindingBlock extends ElectricBlock implements IBE<WindingBlockEntit
     @Override
     public BlockState rotate(BlockState state, Rotation rot) {
         Direction.Axis axis = state.getValue(AXIS);
+        if(axis == Direction.Axis.Y)
+            return rot == Rotation.CLOCKWISE_90 || rot == Rotation.COUNTERCLOCKWISE_90 ? state.cycle(ALONG_FIRST_AXIS) : state;
         var rotatedFacing = rot.rotate(Direction.get(Direction.AxisDirection.POSITIVE, axis));
         int part = state.getValue(PART);
         if(part != 1) {

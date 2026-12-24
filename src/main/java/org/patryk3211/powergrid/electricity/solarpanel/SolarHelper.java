@@ -55,6 +55,8 @@ public class SolarHelper {
     }
 
     public static float getSunAngle(Level world, BlockPos pos) {
+        if (world.dimensionType().hasFixedTime() && !world.dimensionType().hasSkyLight())
+            return Mth.PI;
         return world.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, pos) * Mth.DEG_TO_RAD;
     }
 

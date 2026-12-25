@@ -47,8 +47,8 @@ Code kept out of the compiled source set on purpose. Nothing under this director
   `HangingWireRenderer`/`BlockWireRenderer`/`CordRenderer`/`StringLightCordRenderer`/`ZapProjectileRenderer`
   on `EntityRenderer<T, S>` with their own render states, `SparkParticle`/`MagnetizationParticle` on
   `SingleQuadParticle` and `ZapParticle` with its own `ZapParticleGroup` + `ZapParticleRenderState`, and
-  `BatteryArmorLayer` rewritten as `BatteryArmorRenderer implements ArmorRenderer` (fabric-rendering-v1;
-  the vanilla `RenderLayer` it used no longer takes part in armour rendering). Registration lives in
+  `BatteryArmorLayer` rewritten as `BatteryArmorRenderer`, a `RenderLayer` registered through
+  fabric-rendering-v1's `LivingEntityRenderLayerRegistrationCallback`, so the zinc chestplate draws under it. Registration lives in
   `collections/{ModdedEntityRenders,ModdedParticleProviders}` and `BatteryArmorRenderer.register()`, all
   reached only from `PowerGridClient.initClient()`.
 - `CordRenderer.renderPreview` and both `HangingWireRenderer.renderFromPositions` overloads survive with
@@ -185,17 +185,14 @@ Code kept out of the compiled source set on purpose. Nothing under this director
   Porting it means writing the whole category framework from scratch, not adapting a plugin.
 - `src/.../mixin/ArmBlockEntityMixin`: **a confirmed no-op upstream** - both branches of its
   `handleCenteredProcessingOnAllItems` callback return `TransportedResult.doNothing()` - and its `target=` still names
-  the 1.20.1 `com.simibubi.create` path, which would fail to apply on Fly. Left parked.
+  the 1.20.1 `com.simibubi.create` path, which would fail to apply on Fly. A working version for Create Fly is in the
+  source set; only upstream's copy stays here.
 - `src/.../electricity/sim/solver/NativeMNA.java`: the native MNA solver backend. This build ships no `.so`/`.dll`/
   `.dylib`, and nothing called `tryLoad()`, so `isSupported()` could only ever be false. The `NATIVE` constant is
   gone from `CSolver.SolverBackend` with it, so `solverBackend` now accepts only `JAVA` and the error-and-revert
   path in `GlobalElectricNetworks.configsReloaded` is unreachable.
-- DROPPED, cosmetic: the Electro-Zapper's two-handed crossbow hold. Upstream implements NeoForge's
-  `CustomArmPoseItem.getArmPose` and returns `ArmPose.CROSSBOW_HOLD` when the player is not swinging. Create Fly
-  6.0.9 ships no equivalent (`com/zurrtum/create/foundation/item/` has no arm-pose type and the whole jar contains
-  no `ArmPose` string), and Fly's own Blockzapper and Worldshaper are held as ordinary items, so the zapper now
-  matches every other zapper on this platform. A client-only mixin on the humanoid arm-pose selection could
-  restore it; nothing else changes (no hitbox, damage, aim, cooldown or first-person render difference).
+- The Electro-Zapper's two-handed crossbow hold is BACK, through Create Fly's `AllExtensions.ARM_POSE` and
+  `SwingControlItem`.
 - DROPPED, cosmetic: the creative tab's three-pass ordering. Upstream fills `IS_ITEM_3D_PREDICATE` from a client
   `model.isGui3d()` check so the tab lists 3D items, then blocks, then flat items. The 26.2 client jar has no
   `BakedModel` and no `gui3d`, so the predicate has no equivalent; the field and the two-pass split are gone and

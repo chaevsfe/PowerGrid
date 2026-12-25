@@ -158,11 +158,21 @@ public class FactoryLightBlock extends HorizontalAxisElectricBlock implements IA
         return axis == Direction.Axis.Z ? 3 : 6;
     }
 
+    private boolean isTurnedInPlace(BlockState state, BlockState placed) {
+        if (!placed.is(this) || placed.getValue(HORIZONTAL_AXIS) == state.getValue(HORIZONTAL_AXIS))
+            return false;
+        int part = state.getValue(PART);
+        return part == 0 || (part <= 3) != (state.getValue(HORIZONTAL_AXIS) == Direction.Axis.Z);
+    }
+
     @Override
     public BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess tickAccess, BlockPos pos,
                                   Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
 
         int part = state.getValue(PART);
+
+        if (isTurnedInPlace(state, level.getBlockState(pos)))
+            return state.setValue(PART, 0);
 
         if (neighborState.is(this) && neighborState.getValue(HORIZONTAL_AXIS) == direction.getAxis()) {
 

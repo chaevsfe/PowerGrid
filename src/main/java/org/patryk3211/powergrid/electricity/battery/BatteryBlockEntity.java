@@ -35,6 +35,7 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements Threshold
     protected double capacity;
     protected double energy;
     protected boolean refreshLinks;
+    private double sentEnergy;
 
     public BatteryBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -108,7 +109,10 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements Threshold
     @Override
     public void lazyTick() {
         super.lazyTick();
-        sendData();
+        if(energy != sentEnergy) {
+            sentEnergy = energy;
+            sendData();
+        }
         if(refreshLinks) {
             refreshLinks = false;
             DisplayLinkBlock.notifyGatherers(level, worldPosition);

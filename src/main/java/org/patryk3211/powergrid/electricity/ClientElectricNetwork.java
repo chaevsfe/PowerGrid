@@ -16,6 +16,7 @@
  */
 package org.patryk3211.powergrid.electricity;
 
+import com.zurrtum.create.client.ponder.api.level.PonderLevel;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -56,5 +57,10 @@ public class ClientElectricNetwork extends GlobalElectricNetworks {
             worldNetworks.remove(world);
             JunctionWireEndpoint.unloadWorld(world);
         }
+    }
+
+    public static void unloadPonderWorlds() {
+        worldNetworks.keySet().removeIf(PonderLevel.class::isInstance);
+        JunctionWireEndpoint.unloadWorlds(PonderLevel.class::isInstance);
     }
 }

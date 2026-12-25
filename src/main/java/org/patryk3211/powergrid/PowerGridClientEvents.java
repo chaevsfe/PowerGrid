@@ -102,6 +102,8 @@ public class PowerGridClientEvents {
     private static void clientTick(Minecraft client) {
         PowerGridClient.clientTick(client);
         ClientElectricNetwork.unloadStaleWorlds(client.level);
+        if(client.gui.screen() == null)
+            ClientElectricNetwork.unloadPonderWorlds();
     }
 
     private static InteractionResult cutClear(Level level) {

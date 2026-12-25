@@ -355,10 +355,14 @@ public class ElectricBehaviour extends BlockEntityBehaviour implements ISynchron
             }
             if(syncCount == lastSyncCount) {
                 // Server not sending data to client
-                GlobalElectricNetworks.nodeHolderAdded(this);
+                requestSync();
             }
             lastSyncCount = syncCount;
         }
+    }
+
+    protected void requestSync() {
+        GlobalElectricNetworks.nodeHolderAdded(this);
     }
 
     @Override

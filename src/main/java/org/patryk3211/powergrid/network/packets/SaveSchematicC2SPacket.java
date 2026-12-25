@@ -79,6 +79,8 @@ public class SaveSchematicC2SPacket implements C2SPacket {
     public void handle(ServerPlayer player) {
         if(!C2SPacket.canEdit(player, pos))
             return;
+        if(nbt != null && nbt.getListOrEmpty("Components").size() > CircuitSchematic.MAX_COMPONENTS)
+            return;
         var be = player.level().getBlockEntity(pos);
         if(be instanceof CircuitDesignTableBlockEntity table) {
             if(!(player.containerMenu instanceof AbstractCircuitDesignTableMenu<?> menu) || menu.contentHolder != table)

@@ -34,6 +34,7 @@ import static org.patryk3211.powergrid.circuits.schematic.CircuitLayer.GRID_TO_G
 public class CircuitSchematic {
     // This value should be updated when component properties change, to allow for old schematics to be migrated.
     public static final int VERSION = 2;
+    public static final int MAX_COMPONENTS = 2 * 16 * 16;
 
     private static final Point[] MANHATTAN_NEIGHBORHOOD = new Point[] {
             new Point(-1, 0), new Point(1, 0),

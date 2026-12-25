@@ -20,6 +20,7 @@ import org.patryk3211.powergrid.network.PacketChecks;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -85,6 +86,8 @@ public class SaveSchematicC2SPacket implements SimplePacket {
         var ctx = context.get();
         ctx.queue(() -> {
             if(!PacketChecks.canEdit(ctx.getPlayer(), pos))
+                return;
+            if(nbt != null && nbt.getList("Components", Tag.TAG_COMPOUND).size() > CircuitSchematic.MAX_COMPONENTS)
                 return;
             var world = ctx.getPlayer().level();
             var be = world.getBlockEntity(pos);

@@ -69,10 +69,11 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
     private final Map<PartId, TransmissionLinePart> lineParts = new HashMap<>();
     private final Map<OwnedFloatingNode, Set<TransmissionLinePart>> partNodeMap = new HashMap<>();
 
-    private static final int MAX_TRACKED_ENDPOINTS = 1024;
+    private static final int MAX_TRACKED_ENDPOINTS = 16384;
     private static final int INNER_PART_CHECK_DELAY = 20;
 
     private final Map<IWireEndpoint, Set<ServerPlayer>> trackers = new HashMap<>();
+    private final Map<ServerPlayer, Integer> trackedCounts = new HashMap<>();
 
     protected final Set<TransmissionLinePart> deferredRewireEntities = new HashSet<>();
     private final Map<TransmissionLinePart, Integer> innerPartChecks = new HashMap<>();
@@ -377,6 +378,7 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
                         var player = playerIter.next();
                         if(player.isRemoved()) {
                             playerIter.remove();
+                            countTracked(player, -1);
                             continue;
                         }
                         var endpoint = entry.getKey();
@@ -1296,16 +1298,18 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
 
     public void tracking(ServerPlayer tracker, IWireEndpoint endpoint, boolean end) {
         if(!end) {
-            if(!trackers.containsKey(endpoint) && countTracked(tracker) >= MAX_TRACKED_ENDPOINTS)
+            if(!trackers.containsKey(endpoint) && trackedCounts.getOrDefault(tracker, 0) >= MAX_TRACKED_ENDPOINTS)
                 return;
-            trackers.computeIfAbsent(endpoint, $ -> new HashSet<>()).add(tracker);
+            if(trackers.computeIfAbsent(endpoint, $ -> new HashSet<>()).add(tracker))
+                countTracked(tracker, 1);
 //            var lines = globalGraph.getConnectedLines(endpoint.getNode(world));
 //            ModdedPackets.sendToClient(new TransmissionLineManagementS2CPacket(endpoint, lines), tracker);
         } else {
             var list = trackers.get(endpoint);
             if(list == null)
                 return;
-            list.remove(tracker);
+            if(list.remove(tracker))
+                countTracked(tracker, -1);
             if(list.isEmpty())
                 trackers.remove(endpoint);
         }
@@ -1319,16 +1323,12 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
         return set;
     }
 
-    private int countTracked(ServerPlayer player) {
-        int count = 0;
-        for(var entry : trackers.values()) {
-            if(entry.contains(player))
-                ++count;
-        }
-        return count;
+    private void countTracked(ServerPlayer player, int change) {
+        trackedCounts.merge(player, change, (count, added) -> count + added == 0 ? null : count + added);
     }
 
     public void dropTrackers(ServerPlayer player) {
+        trackedCounts.remove(player);
         var iter = trackers.entrySet().iterator();
         while(iter.hasNext()) {
             var entry = iter.next();

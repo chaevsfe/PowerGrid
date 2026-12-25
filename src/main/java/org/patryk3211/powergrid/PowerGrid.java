@@ -44,6 +44,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.patryk3211.powergrid.circuits.components.Components;
 import org.patryk3211.powergrid.collections.*;
+import org.patryk3211.powergrid.commands.DebugCommand;
 import org.patryk3211.powergrid.electricity.GlobalElectricNetworks;
 import org.patryk3211.powergrid.electricity.battery.PotatoBatteryBlock;
 import org.patryk3211.powergrid.electricity.deviceconnector.DeviceConnectorBlock;
@@ -100,6 +101,7 @@ public class PowerGrid {
 		TickEvent.SERVER_POST.register(EntityWireInteraction::postTick);
 		LifecycleEvent.SERVER_LEVEL_UNLOAD.register(EntityWireInteraction::unloadWorld);
 		LifecycleEvent.SERVER_LEVEL_UNLOAD.register(GlobalElectricNetworks::unloadWorld);
+		LifecycleEvent.SERVER_LEVEL_UNLOAD.register(level -> DebugCommand.clearProblems());
         LifecycleEvent.SETUP.register(PowerGrid::setup);
 		CommandRegistrationEvent.EVENT.register(ModdedCommands::register);
 		PlayerEvent.PLAYER_JOIN.register(PowerGrid::playerJoin);

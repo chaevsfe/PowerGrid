@@ -134,8 +134,10 @@ public class JavaMNA implements IMNA {
                     A0.markRefactorize();
                 }
             }
-            ScaledJ.add(row, column, scaledValue);
-            ScaledJ.markRefactorize();
+            if(scaledValue != 0) {
+                ScaledJ.add(row, column, scaledValue);
+                ScaledJ.markRefactorize();
+            }
         } else {
             if(ROW_EXCHANGE) {
                 if (enableRowExchange) {
@@ -164,16 +166,13 @@ public class JavaMNA implements IMNA {
     private void computeScales(DynamicallyTypedMatrix workMatrix) {
         var nodes = network.getNodes();
         int n = workMatrix.getNumRows();
+        var squares = workMatrix.rowSquareSums();
         for(int i = 0; i < n; ++i) {
             if(nodes.get(i) instanceof ICouplingNode) {
                 columnScales[i] = rowScales[i] = 1;
                 continue;
             }
-            double max = 0;
-            for(int j = 0; j < n; ++j)  {
-                var v = Math.abs(workMatrix.unsafe_get(i, j));
-                max += v * v;
-            }
+            double max = squares[i];
             if(max == 0) {
                 columnScales[i] = rowScales[i] = 1;
                 continue;
@@ -194,13 +193,13 @@ public class JavaMNA implements IMNA {
             }
         }
 
-        Jacobian = new DynamicallyTypedMatrix(size, size, DynamicallyTypedMatrix.Solver.LU);
+        Jacobian = DynamicallyTypedMatrix.empty(size, DynamicallyTypedMatrix.Solver.LU);
         if(ROW_EXCHANGE)
             A0 = new DynamicallyTypedMatrix(size, size, DynamicallyTypedMatrix.Solver.LU);
         RHSVector = new DMatrixRMaj(size, 1);
 
         if(SCALING)
-            ScaledJ = new DynamicallyTypedMatrix(size, size, DynamicallyTypedMatrix.Solver.LU);
+            ScaledJ = DynamicallyTypedMatrix.empty(size, DynamicallyTypedMatrix.Solver.LU);
         ResidualVector = new DMatrixRMaj(size, 1);
         ErrorVector = new DMatrixRMaj(size, 1);
         StateDelta = new DMatrixRMaj(size, 1);
@@ -386,13 +385,13 @@ public class JavaMNA implements IMNA {
     @Override
     public void jacobianPrepareForWrite() {
         enableRowExchange = false;
-        Jacobian.denseZero();
+        Jacobian.beginCollect();
     }
 
     @Override
     public void finishJacobianWrite() {
         recalculateScales = true;
-        Jacobian.optimize();
+        Jacobian.finishCollect();
 
         changedRows.clear();
         enableRowExchange = true;

@@ -22,6 +22,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.StringUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import org.jetbrains.annotations.NotNull;
@@ -38,6 +39,7 @@ import static org.patryk3211.powergrid.circuits.schematic.CircuitLayer.GRID_TO_G
 public class CircuitSchematic {
     // This value should be updated when component properties change, to allow for old schematics to be migrated.
     public static final int VERSION = 2;
+    public static final int MAX_NAME_LENGTH = 255;
 
     private static final Point[] MANHATTAN_NEIGHBORHOOD = new Point[] {
             new Point(-1, 0), new Point(1, 0),
@@ -69,7 +71,7 @@ public class CircuitSchematic {
     }
 
     public void setName(@Nullable String name) {
-        this.name = name;
+        this.name = name == null ? null : StringUtil.truncateStringIfNecessary(name, MAX_NAME_LENGTH, false);
     }
 
     public static CircuitSchematic fromNbt(HolderLookup.Provider provider, CompoundTag nbt) {
@@ -130,7 +132,7 @@ public class CircuitSchematic {
             front.deserialize(tag.getLongArray("Front").orElse(new long[0]), fullPixelTraces);
             back.deserialize(tag.getLongArray("Back").orElse(new long[0]), fullPixelTraces);
 
-            name = tag.getString("Name").orElse(null);
+            setName(tag.getString("Name").orElse(null));
 
             int version = tag.getIntOr("Version", 1);
 

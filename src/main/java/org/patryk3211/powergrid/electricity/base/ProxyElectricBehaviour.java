@@ -95,6 +95,12 @@ public class ProxyElectricBehaviour extends ElectricBehaviour {
         refreshEndpoints();
     }
 
+    @Override
+    protected void requestSync() {
+        if(getMainBehaviour().isEmpty())
+            super.requestSync();
+    }
+
     public void refreshEndpoints() {
         for(var node : getExternalNodes()) {
             if(node.endpoint instanceof BlockWireEndpoint endpoint) {

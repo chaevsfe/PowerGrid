@@ -30,7 +30,9 @@ under Create's terms: the item textures assets/powergrid/textures/item/pentode.p
 triode.png, recoloured from Create's electron_tube texture, thyratron.png, edited from the same
 texture, magnet.png, edited from Create's zinc_ingot texture, zinc_sheet.png, edited from
 Create's copper_sheet texture, and circuit_schematic.png, punch_card.png and
-incomplete_punch_card.png, edited from Create's empty_schematic texture; the block textures
+incomplete_punch_card.png, edited from Create's empty_schematic texture; the armour texture
+assets/powergrid/textures/models/armor/zinc_layer_1.png, whose waist strap comes from Create's
+copper diving armour texture; the block textures
 circuit_board.png, circuit_design_table.png, conductive_casing.png (with its connected-texture
 sheet conductive_casing_connected.png), conductive_gauge.png, creative_source.png,
 crt_andesite.png, crt_brass.png, electric_fan.png, electric_pump.png, fe_inverter.png,

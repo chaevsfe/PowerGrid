@@ -16,6 +16,7 @@
  */
 package org.patryk3211.powergrid.electricity.sim.solver;
 
+import it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap;
 import org.ejml.UtilEjml;
 import org.ejml.data.DGrowArray;
 import org.ejml.data.DMatrix;
@@ -34,6 +35,7 @@ import org.ejml.sparse.csc.decomposition.lu.LuUpLooking_DSCC;
 import org.ejml.sparse.csc.factory.LinearSolverFactory_DSCC;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.function.Function;
 
 import static org.patryk3211.powergrid.electricity.sim.ElectricalNetwork.G_MIN;
@@ -50,17 +52,86 @@ public class DynamicallyTypedMatrix {
     private boolean solverValid;
     private Solver solverType;
     private boolean refactorize;
+    @Nullable
+    private Long2DoubleOpenHashMap collected;
 
     public DynamicallyTypedMatrix(int rows, int cols) {
         this(rows, cols, Solver.CHOLESKY);
     }
 
     public DynamicallyTypedMatrix(int rows, int cols, Solver solverType) {
-        matrix = new DMatrixRMaj(rows, cols);
-        sparse = false;
+        this(new DMatrixRMaj(rows, cols), false, solverType);
+    }
+
+    private DynamicallyTypedMatrix(DMatrix matrix, boolean sparse, Solver solverType) {
+        this.matrix = matrix;
+        this.sparse = sparse;
         resultMatrix = null;
         solver = null;
         this.solverType = solverType;
+    }
+
+    public static DynamicallyTypedMatrix empty(int size, Solver solverType) {
+        if(size > SPARSE_THRESHOLD)
+            return new DynamicallyTypedMatrix(new DMatrixSparseCSC(size, size), true, solverType);
+        return new DynamicallyTypedMatrix(size, size, solverType);
+    }
+
+    public void beginCollect() {
+        if(matrix.getNumRows() <= SPARSE_THRESHOLD) {
+            denseZero();
+            return;
+        }
+        collected = new Long2DoubleOpenHashMap(matrix.getNumRows() * 4);
+    }
+
+    public void finishCollect() {
+        if(collected == null) {
+            optimize();
+            return;
+        }
+        var keys = collected.keySet().toLongArray();
+        Arrays.sort(keys);
+        var result = new DMatrixSparseCSC(matrix.getNumRows(), matrix.getNumCols(), keys.length);
+        int column = 0;
+        int length = 0;
+        for(var key : keys) {
+            var value = collected.get(key);
+            if(Math.abs(value) <= G_THRESHOLD)
+                continue;
+            int entryColumn = (int) (key >>> 32);
+            while(column < entryColumn)
+                result.col_idx[++column] = length;
+            result.nz_rows[length] = (int) key;
+            result.nz_values[length++] = value;
+        }
+        while(column < result.numCols)
+            result.col_idx[++column] = length;
+        result.nz_length = length;
+        matrix = result;
+        sparse = true;
+        resultMatrix = null;
+        solver = null;
+        collected = null;
+    }
+
+    public double[] rowSquareSums() {
+        int rows = matrix.getNumRows();
+        var sums = new double[rows];
+        if(sparse) {
+            var csc = (DMatrixSparseCSC) matrix;
+            for(int i = 0; i < csc.nz_length; ++i) {
+                sums[csc.nz_rows[i]] += csc.nz_values[i] * csc.nz_values[i];
+            }
+        } else {
+            for(int i = 0; i < rows; ++i) {
+                for(int j = 0; j < matrix.getNumCols(); ++j) {
+                    var value = matrix.unsafe_get(i, j);
+                    sums[i] += value * value;
+                }
+            }
+        }
+        return sums;
     }
 
     public void denseZero() {
@@ -109,7 +180,9 @@ public class DynamicallyTypedMatrix {
     }
 
     public void add(int row, int col, double value) {
-        if(!sparse) {
+        if(collected != null) {
+            collected.addTo((long) col << 32 | row, value);
+        } else if(!sparse) {
             ((DMatrixRMaj) matrix).add(row, col, value);
         } else {
             var current = matrix.get(row, col);

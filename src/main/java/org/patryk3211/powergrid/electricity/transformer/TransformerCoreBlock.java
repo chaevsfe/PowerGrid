@@ -142,6 +142,8 @@ public class TransformerCoreBlock extends Block implements IWrenchable {
         var otherLevel = otherSide.level();
 
         var otherPos = otherSide.face().getPos();
+        NetherTransformerBlockEntity.clearBroken(otherLevel, otherPos);
+        NetherTransformerBlockEntity.clearBroken(otherLevel, otherPos.above());
         if(!otherLevel.getBlockState(otherPos).canBeReplaced()) {
             data.sendError("message.nether.blocked", otherPos.getX(), otherPos.getY(), otherPos.getZ());
             return;

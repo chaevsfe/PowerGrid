@@ -100,6 +100,8 @@ public class PowerGridClient {
 
 	private static void clientTick(Minecraft client) {
 		ClientElectricNetwork.unloadStaleWorlds(client.level);
+		if(client.screen == null)
+			ClientElectricNetwork.unloadPonderWorlds();
 		if(client.level == null || client.player == null)
 			return;
 

@@ -16,6 +16,7 @@
 package org.patryk3211.powergrid.electricity;
 
 import net.createmod.ponder.api.level.PonderLevel;
+import org.patryk3211.powergrid.electricity.wire.JunctionWireEndpoint;
 
 public class PonderElectricNetwork extends GlobalElectricNetworks {
     public static void tickWorldNetworks(PonderLevel world) {
@@ -24,5 +25,6 @@ public class PonderElectricNetwork extends GlobalElectricNetworks {
 
     public static void removeWorldEntry(PonderLevel world) {
         worldNetworks.remove(world);
+        JunctionWireEndpoint.unloadWorld(world);
     }
 }

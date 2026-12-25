@@ -46,4 +46,9 @@ public class ClientElectricNetwork extends GlobalElectricNetworks {
             JunctionWireEndpoint.unloadWorld(world);
         }
     }
+
+    public static void unloadPonderWorlds() {
+        worldNetworks.keySet().removeIf(PonderLevel.class::isInstance);
+        JunctionWireEndpoint.unloadWorlds(PonderLevel.class::isInstance);
+    }
 }

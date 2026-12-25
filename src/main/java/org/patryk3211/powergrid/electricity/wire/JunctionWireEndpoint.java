@@ -33,6 +33,7 @@ import org.patryk3211.powergrid.network.packets.StateS2CPacket;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 import static org.patryk3211.powergrid.electricity.base.ElectricBehaviour.readFromBuffer;
 import static org.patryk3211.powergrid.electricity.base.ElectricBehaviour.writeToBuffer;
@@ -255,6 +256,10 @@ public class JunctionWireEndpoint implements IWireEndpoint {
 
     public static void unloadWorld(Level world) {
         JUNCTION_NODES.remove(world);
+    }
+
+    public static void unloadWorlds(Predicate<Level> filter) {
+        JUNCTION_NODES.keySet().removeIf(filter);
     }
 
     private static void removeEntry(Level world, UUID id) {

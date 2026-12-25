@@ -57,12 +57,14 @@ import static org.patryk3211.powergrid.electricity.base.ThermalBehaviour.STANDAR
 public abstract class BaseWireEntity extends Entity implements EntityDataS2CPacket.IConsumer {
     protected static final EntityDataAccessor<Float> TEMPERATURE = SynchedEntityData.defineId(BaseWireEntity.class, EntityDataSerializers.FLOAT);
     protected static final EntityDataAccessor<Byte> OVERHEAT_TICKS = SynchedEntityData.defineId(BaseWireEntity.class, EntityDataSerializers.BYTE);
+    private static final float TEMPERATURE_SYNC_STEP = 1f;
 
     protected IWireEndpoint endpoint1;
     protected IWireEndpoint endpoint2;
     protected byte deferEndpointResolution = 0;
     protected int deferTicks = 0;
     private boolean overheated = false;
+    private float temperature = STANDARD_TEMPERATURE;
 
     @NotNull
     private Item item;
@@ -108,9 +110,9 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
             return;
         }
 
-        float temperature = entityData.get(TEMPERATURE);
+        float temperature = getTemperature();
         overheated = entityData.get(OVERHEAT_TICKS) >= ThermalBehaviour.OVERHEAT_TICKS;
-        if(level().isClientSide && !(level() instanceof PonderLevel))
+        if(isRealClient())
             return;
 
         float energy = 0;
@@ -134,7 +136,20 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
             }
         }
 
-        entityData.set(TEMPERATURE, temperature);
+        setTemperature(temperature);
+    }
+
+    protected void setTemperature(float temperature) {
+        this.temperature = temperature;
+        var synced = entityData.get(TEMPERATURE);
+        var smokeLimit = overheatTemperature - 50;
+        if(isRealClient() || Math.abs(temperature - synced) >= TEMPERATURE_SYNC_STEP
+                || temperature >= smokeLimit != synced >= smokeLimit)
+            entityData.set(TEMPERATURE, temperature);
+    }
+
+    private boolean isRealClient() {
+        return level().isClientSide && !(level() instanceof PonderLevel);
     }
 
     public boolean isOverheated() {
@@ -142,7 +157,7 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
     }
 
     public float getTemperature() {
-        return entityData.get(TEMPERATURE);
+        return isRealClient() ? entityData.get(TEMPERATURE) : temperature;
     }
 
     @Override
@@ -338,7 +353,7 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
         setEndpoint1(endpoint1);
         setEndpoint2(endpoint2);
 
-        entityData.set(TEMPERATURE, nbt.getFloat("Temperature"));
+        setTemperature(nbt.getFloat("Temperature"));
     }
 
     public void setColor(int color) {
@@ -408,7 +423,7 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
 
         nbt.put("LastKnownPos", NbtUtils.writeBlockPos(blockPosition()));
 
-        nbt.putFloat("Temperature", entityData.get(TEMPERATURE));
+        nbt.putFloat("Temperature", getTemperature());
     }
 
     @Override

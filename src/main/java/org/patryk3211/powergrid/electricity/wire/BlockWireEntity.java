@@ -368,7 +368,7 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
         entity.setItem(getItem(), getWireCount());
         entity.setEndpoint1(getEndpoint2());
         entity.setEndpoint2(getEndpoint1());
-        entity.getEntityData().set(TEMPERATURE, getTemperature());
+        entity.setTemperature(getTemperature());
         entity.setColor(getColor());
 
         var pos = position();
@@ -452,7 +452,7 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
         wire2.incrementWireCount(items);
         incrementWireCount(-items);
 
-        wire2.getEntityData().set(TEMPERATURE, getTemperature());
+        wire2.setTemperature(getTemperature());
         wire2.setEndpoint2(getEndpoint2());
         wire2.setEndpoint1(junction);
         this.setEndpoint2(junction);

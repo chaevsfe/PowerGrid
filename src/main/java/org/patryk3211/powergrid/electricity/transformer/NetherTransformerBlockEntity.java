@@ -67,10 +67,8 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
 
     @Override
     public void tick() {
-        if(id != null && !isCopy() && level instanceof ServerLevel server && BrokenTransformerLinks.of(server).remove(id, secondary)) {
-            vanish();
+        if(level instanceof ServerLevel server && vanishIfBroken(server))
             return;
-        }
         super.tick();
     }
 
@@ -161,6 +159,21 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
             partner.vanish();
         else
             BrokenTransformerLinks.of(server).add(link, !secondary);
+    }
+
+    public static void clearBroken(ServerLevel level, BlockPos pos) {
+        if(!(level.getBlockEntity(pos) instanceof NetherTransformerBlockEntity half))
+            return;
+        var holder = half.id == null ? half.otherHalf() : half;
+        if(holder != null)
+            holder.vanishIfBroken(level);
+    }
+
+    private boolean vanishIfBroken(ServerLevel server) {
+        if(id == null || isCopy() || !BrokenTransformerLinks.of(server).remove(id, secondary))
+            return false;
+        vanish();
+        return true;
     }
 
     private void vanish() {

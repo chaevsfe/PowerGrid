@@ -25,6 +25,7 @@ import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.base.IMultiScreenHandlerFactory;
 import org.patryk3211.powergrid.circuits.editor.AbstractCircuitDesignTableMenu;
 import org.patryk3211.powergrid.circuits.editor.CircuitDesignTableBlockEntity;
+import org.patryk3211.powergrid.circuits.editor.CircuitDesignTableMenu;
 import org.patryk3211.powergrid.circuits.schematic.CircuitSchematic;
 import org.patryk3211.powergrid.circuits.schematic.ISchematicHolder;
 import org.patryk3211.powergrid.network.C2SPacket;
@@ -89,13 +90,13 @@ public class SaveSchematicC2SPacket implements C2SPacket {
 
                 // Saved successfully.
                 IMultiScreenHandlerFactory.openScreen(player, table, 0);
-            } else {
+            } else if(menu instanceof CircuitDesignTableMenu main) {
                 if(load) {
                     // Load schematic from item
-                    table.readFromItem();
+                    table.readFromItem(main.getTableSlots());
                 } else {
                     // Save schematic to item
-                    table.writeToItem(player.isCreative());
+                    table.writeToItem(main.getTableSlots(), player.isCreative());
                 }
             }
         } else if(be instanceof ISchematicHolder holder) {

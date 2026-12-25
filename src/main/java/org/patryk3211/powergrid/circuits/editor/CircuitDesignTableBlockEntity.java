@@ -24,7 +24,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import com.zurrtum.create.foundation.gui.menu.MenuBase;
@@ -44,8 +43,6 @@ import org.patryk3211.powergrid.electricity.base.ThermalBehaviour;
 import org.patryk3211.powergrid.electricity.sim.ElectricWire;
 
 public class CircuitDesignTableBlockEntity extends ElectricBlockEntity implements IMultiScreenHandlerFactory, ISchematicHolder {
-    private final Container inventory = new SimpleContainer(3);
-
     private ElectricWire wire;
     CircuitSchematic schematic = new CircuitSchematic();
     boolean schematicChanged = false;
@@ -112,7 +109,7 @@ public class CircuitDesignTableBlockEntity extends ElectricBlockEntity implement
         };
     }
 
-    public void writeToItem(boolean isCreative) {
+    public void writeToItem(Container inventory, boolean isCreative) {
         if(!inventory.getItem(2).isEmpty())
             return;
         if(!isCreative) {
@@ -127,7 +124,7 @@ public class CircuitDesignTableBlockEntity extends ElectricBlockEntity implement
         notifyUpdate();
     }
 
-    public void readFromItem() {
+    public void readFromItem(Container inventory) {
         var stack = inventory.getItem(0);
         if(stack.isEmpty() || level.isClientSide() || !stack.has(DataComponents.CUSTOM_DATA))
             return;
@@ -161,10 +158,6 @@ public class CircuitDesignTableBlockEntity extends ElectricBlockEntity implement
         schematic.setName(name);
         if(!level.isClientSide())
             notifyUpdate();
-    }
-
-    public Container getInventory() {
-        return inventory;
     }
 
     @Override

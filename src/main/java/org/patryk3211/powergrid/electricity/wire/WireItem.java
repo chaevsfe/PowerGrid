@@ -304,6 +304,8 @@ public class WireItem extends Item implements IWire {
     }
 
     public static EventResult useOn(Player player, InteractionHand hand, BlockPos blockPos, Direction direction) {
+        if(player != null && (player.isSpectator() || !player.mayBuild()))
+            return EventResult.pass();
         if(player != null && player.isShiftKeyDown())
             return EventResult.pass();
         if(hand != InteractionHand.MAIN_HAND)

@@ -756,14 +756,14 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
         if(nConns1 == 1) {
             // We can attach to an existing line on endpoint1
             var wire = globalGraph.getFirstWire(node1, connected1);
-            if(wire instanceof TransmissionLine curLine) {
+            if(wire instanceof TransmissionLine curLine && !curLine.isLoop()) {
                 line1 = curLine;
             }
         }
         if(nConns2 == 1) {
             // We can attach to an existing line on endpoint2
             var wire = globalGraph.getFirstWire(node2, connected2);
-            if(wire instanceof TransmissionLine curLine) {
+            if(wire instanceof TransmissionLine curLine && !curLine.isLoop()) {
                 line2 = curLine;
                 if(line1 != null) {
                     if(line1 != line2) {

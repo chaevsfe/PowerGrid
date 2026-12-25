@@ -383,6 +383,10 @@ public class TransmissionLine extends ElectricWire {
         optimizeNode(getNode2());
     }
 
+    public boolean isLoop() {
+        return node1 == node2;
+    }
+
     public boolean isPart(ElectricWire wire) {
         return segments.contains(wire);
     }
@@ -399,6 +403,7 @@ public class TransmissionLine extends ElectricWire {
                     .map(connected -> global.globalGraph.getFirstWire(node, connected))
                     .filter(wire -> wire instanceof TransmissionLine)
                     .map(wire -> (TransmissionLine) wire)
+                    .filter(line -> !line.isLoop())
                     .toList();
             if(lines.size() != 2)
                 return;

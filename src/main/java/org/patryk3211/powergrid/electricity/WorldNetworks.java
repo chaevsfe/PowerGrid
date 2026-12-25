@@ -1007,8 +1007,14 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
             setDirty();
             scheduleIslandDiscovery(removeNode.getNetwork());
             removeNode.remove();
-            globalExternalNodes.remove(removeNode.endpoint);
+            if(!hasInnerParts(removeNode))
+                globalExternalNodes.remove(removeNode.endpoint);
         }
+    }
+
+    private boolean hasInnerParts(OwnedFloatingNode node) {
+        var parts = partNodeMap.get(node);
+        return parts != null && parts.stream().anyMatch(part -> part.getNode1() == part.getNode2());
     }
 
     public void nodeHolderRemoved(@NotNull OwnedFloatingNode ownedNode) {

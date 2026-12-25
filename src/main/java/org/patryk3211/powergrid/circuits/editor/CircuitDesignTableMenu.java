@@ -17,6 +17,8 @@ package org.patryk3211.powergrid.circuits.editor;
 
 import com.simibubi.create.AllItems;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
@@ -27,6 +29,8 @@ import org.patryk3211.powergrid.collections.ModdedItems;
 import org.patryk3211.powergrid.collections.ModdedMenus;
 
 public class CircuitDesignTableMenu extends AbstractCircuitDesignTableMenu<CircuitDesignTableBlockEntity> {
+    private Container tableSlots;
+
     public CircuitDesignTableMenu(MenuType<?> type, int id, Inventory inv, FriendlyByteBuf extraData) {
         super(type, id, inv, extraData);
     }
@@ -45,24 +49,32 @@ public class CircuitDesignTableMenu extends AbstractCircuitDesignTableMenu<Circu
     }
 
     @Override
+    protected void initAndReadInventory(CircuitDesignTableBlockEntity contentHolder) {
+        tableSlots = new SimpleContainer(3);
+    }
+
+    public Container getTableSlots() {
+        return tableSlots;
+    }
+
+    @Override
     protected void addSlots() {
         final int X_OFFSET = -11;
         final int Y_OFFSET = 0;
 
-        var beInv = contentHolder.getInventory();
-        addSlot(new Slot(beInv, 0, X_OFFSET + 16, Y_OFFSET + 44) {
+        addSlot(new Slot(tableSlots, 0, X_OFFSET + 16, Y_OFFSET + 44) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return ModdedItems.CIRCUIT_SCHEMATIC.isIn(stack) || ModdedBlocks.CIRCUIT_BOARD.isIn(stack);
             }
         });
-        addSlot(new Slot(beInv, 1, X_OFFSET + 117, Y_OFFSET + 21) {
+        addSlot(new Slot(tableSlots, 1, X_OFFSET + 117, Y_OFFSET + 21) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return AllItems.EMPTY_SCHEMATIC.isIn(stack) || ModdedItems.CIRCUIT_SCHEMATIC.isIn(stack);
             }
         });
-        addSlot(new Slot(beInv, 2, X_OFFSET + 145, Y_OFFSET + 44) {
+        addSlot(new Slot(tableSlots, 2, X_OFFSET + 145, Y_OFFSET + 44) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -89,7 +101,7 @@ public class CircuitDesignTableMenu extends AbstractCircuitDesignTableMenu<Circu
     @Override
     public void removed(Player playerIn) {
         super.removed(playerIn);
-        clearContainer(playerIn, contentHolder.getInventory());
+        clearContainer(playerIn, tableSlots);
 //        this.context.run((world, pos) -> this.dropInventory(player, this.input));
     }
 }

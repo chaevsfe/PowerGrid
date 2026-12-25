@@ -1396,7 +1396,7 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
     public void dropWaitingParts(UUID owner) {
         for(var id : List.of(new SimpleId(owner), new ComplexId(owner, 0), new ComplexId(owner, 1))) {
             var part = lineParts.get(id);
-            if(part != null && part.owner == null)
+            if(part != null && (part.owner == null || part.getLine() == null))
                 part.remove();
         }
     }

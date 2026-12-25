@@ -26,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import org.patryk3211.powergrid.circuits.components.ComponentRegistry;
 import org.patryk3211.powergrid.collections.ModdedCommands;
 import org.patryk3211.powergrid.collections.ModdedConfigs;
+import org.patryk3211.powergrid.commands.DebugCommand;
 import org.patryk3211.powergrid.electricity.GlobalElectricNetworks;
 import org.patryk3211.powergrid.electricity.base.ElectricBehaviour;
 import org.patryk3211.powergrid.electricity.wire.EntityWireInteraction;
@@ -57,6 +58,7 @@ public class PowerGridEvents {
 			PENDING_CHUNK_STATUS.remove(level);
 			EntityWireInteraction.unloadWorld(level);
 			GlobalElectricNetworks.unloadWorld(level);
+			DebugCommand.clearProblems();
 		});
 		CommandRegistrationCallback.EVENT.register(ModdedCommands::register);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> playerJoin(handler.player));

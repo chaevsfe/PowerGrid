@@ -54,6 +54,10 @@ public class DebugCommand {
             savedProblematicExecutions.remove(0);
     }
 
+    public static void clearProblems() {
+        savedProblematicExecutions.clear();
+    }
+
     public static ArgumentBuilder<CommandSourceStack, ?> register() {
         return literal("debug")
                 .then(literal("problems")

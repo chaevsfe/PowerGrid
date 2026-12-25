@@ -16,6 +16,8 @@
  */
 package org.patryk3211.powergrid.electricity.wire;
 
+import it.unimi.dsi.fastutil.objects.ReferenceArraySet;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -28,6 +30,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -52,6 +55,8 @@ import org.patryk3211.powergrid.electricity.wire.registry.WireItemEntry;
 import org.patryk3211.powergrid.electricity.wire.registry.WireRegistry;
 import org.patryk3211.powergrid.equipment.multimeter.MultimeterItem;
 import org.patryk3211.powergrid.network.packets.EntityDataS2CPacket;
+
+import java.util.Set;
 
 import static org.patryk3211.powergrid.electricity.base.ThermalBehaviour.STANDARD_TEMPERATURE;
 import net.minecraft.world.level.storage.ValueInput;
@@ -92,6 +97,7 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
 
     protected boolean sublevelMove;
     private int clientRefreshTicks = 0;
+    private final Set<ServerPlayer> informedPlayers = new ReferenceArraySet<>();
 
     public BaseWireEntity(EntityType<?> type, Level world) {
         super(type, world);
@@ -324,9 +330,17 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
 
     @Override
     public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity entity) {
-        var extra = createExtraDataPacket();
-        ModdedPackets.sendToClientsTracking(extra, this);
+        for(var player : PlayerLookup.tracking(this)) {
+            if(informedPlayers.add(player))
+                ModdedPackets.sendToClient(createExtraDataPacket(), player);
+        }
         return super.getAddEntityPacket(entity);
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        informedPlayers.remove(player);
     }
 
     @Override

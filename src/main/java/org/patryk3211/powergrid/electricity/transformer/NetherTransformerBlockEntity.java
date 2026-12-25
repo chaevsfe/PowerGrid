@@ -1,10 +1,7 @@
 package org.patryk3211.powergrid.electricity.transformer;
 
-import com.zurrtum.create.api.contraption.train.PortalTrackProvider;
 import it.unimi.dsi.fastutil.objects.Object2ReferenceArrayMap;
-import com.zurrtum.create.catnip.math.BlockFace;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -61,14 +58,20 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
         var portalState = level.getBlockState(offsetPos);
         if(!portalState.is(Blocks.NETHER_PORTAL)) {
             // Destroy this transformer without drops (other side was *likely* already destroyed)
-            int y = switch(state.getValue(PART)) {
-                case 0, 1 -> 1;
-                case 2, 3 -> -1;
-                default -> throw new IllegalStateException();
-            };
-            level.setBlock(worldPosition.above(y), Blocks.AIR.defaultBlockState(), REMOVE_FLAGS);
-            level.setBlock(worldPosition, Blocks.AIR.defaultBlockState(), REMOVE_FLAGS);
+            var half = otherHalf();
+            if(half != null)
+                half.unlink();
+            vanish();
         }
+    }
+
+    @Override
+    public void tick() {
+        if(id != null && !isCopy() && level instanceof ServerLevel server && BrokenTransformerLinks.of(server).remove(id, secondary)) {
+            vanish();
+            return;
+        }
+        super.tick();
     }
 
     @Override
@@ -142,45 +145,43 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
     @Override
     public void destroy() {
         super.destroy();
-        if(this.level instanceof ServerLevel level) {
-            var state = getBlockState();
-            var part = state.getValue(PART);
-            var facing = Direction.fromAxisAndDirection(state.getValue(HORIZONTAL_AXIS), switch(part) {
-                case 0, 2 -> Direction.AxisDirection.POSITIVE;
-                case 1, 3 -> Direction.AxisDirection.NEGATIVE;
-                default -> throw new IllegalStateException();
-            });
-            var otherSide = PortalTrackProvider.getOtherSide(level, new BlockFace(worldPosition, facing));
-            if(otherSide == null)
-                return;
-            var otherLevel = otherSide.level();
-            var otherPos = otherSide.face().getPos();
-            int y = switch(part) {
-                case 0, 1 -> 1;
-                case 2, 3 -> -1;
-                default -> throw new IllegalStateException();
-            };
-            var holder = this;
-            if(id == null && level.getBlockEntity(worldPosition.above(y)) instanceof NetherTransformerBlockEntity half)
-                holder = half;
-            var link = holder.id;
-            if(link == null || holder.isCopy() || holder.isOutranked())
-                return;
-            if(!isLinked(otherLevel, otherPos, y, link)) {
-                // Try the opposite face
-                otherPos = otherPos.relative(otherSide.face().getFace(), 2);
-                if(!isLinked(otherLevel, otherPos, y, link))
-                    return;
-            }
-            otherLevel.setBlock(otherPos, Blocks.AIR.defaultBlockState(), REMOVE_FLAGS);
-            otherLevel.setBlock(otherPos.above(y), Blocks.AIR.defaultBlockState(), REMOVE_FLAGS);
-        }
+        if(!(level instanceof ServerLevel server))
+            return;
+        var holder = id == null ? otherHalf() : this;
+        if(holder != null && holder.id != null && !holder.isCopy() && !holder.isOutranked())
+            holder.breakLink(server);
     }
 
-    private static boolean isLinked(ServerLevel level, BlockPos pos, int y, UUID link) {
-        return level.getBlockEntity(pos) instanceof NetherTransformerBlockEntity half1 &&
-                level.getBlockEntity(pos.above(y)) instanceof NetherTransformerBlockEntity half2 &&
-                (link.equals(half1.id) || link.equals(half2.id));
+    private void breakLink(ServerLevel server) {
+        var link = id;
+        var entry = TRANSFORMERS.get(link);
+        var partner = entry == null ? null : entry.getOwner(!secondary);
+        unlink();
+        if(partner != null && !partner.isRemoved() && !partner.isCopy() && partner.level.getServer() == server.getServer())
+            partner.vanish();
+        else
+            BrokenTransformerLinks.of(server).add(link, !secondary);
+    }
+
+    private void vanish() {
+        unlink();
+        if(level.getBlockState(otherHalfPos()).is(getBlockState().getBlock()))
+            level.setBlock(otherHalfPos(), Blocks.AIR.defaultBlockState(), REMOVE_FLAGS);
+        level.setBlock(worldPosition, Blocks.AIR.defaultBlockState(), REMOVE_FLAGS);
+    }
+
+    private void unlink() {
+        unregister();
+        forgetLink();
+    }
+
+    private BlockPos otherHalfPos() {
+        return getBlockState().getValue(PART) < 2 ? worldPosition.above() : worldPosition.below();
+    }
+
+    @Nullable
+    private NetherTransformerBlockEntity otherHalf() {
+        return level.getBlockEntity(otherHalfPos()) instanceof NetherTransformerBlockEntity half ? half : null;
     }
 
     public void link(UUID id, boolean secondary) {

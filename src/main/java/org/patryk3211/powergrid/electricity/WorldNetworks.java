@@ -70,10 +70,12 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
     private final Map<OwnedFloatingNode, Set<TransmissionLinePart>> partNodeMap = new HashMap<>();
 
     private static final int MAX_TRACKED_ENDPOINTS = 1024;
+    private static final int INNER_PART_CHECK_DELAY = 20;
 
     private final Map<IWireEndpoint, Set<ServerPlayer>> trackers = new HashMap<>();
 
     protected final Set<TransmissionLinePart> deferredRewireEntities = new HashSet<>();
+    private final Map<TransmissionLinePart, Integer> innerPartChecks = new HashMap<>();
     protected final Set<ElectricalNetwork> islandDiscoveryQueue = new HashSet<>();
     private boolean runningDiscovery = false;
     private int syncTicks = 0;
@@ -280,6 +282,7 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
             return true;
         });
         JunctionWireEndpoint.processNewNodes(world);
+        checkInnerParts();
 
         runningDiscovery = true;
         for(var network : islandDiscoveryQueue) {
@@ -732,10 +735,29 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
         var existingPart = lineParts.get(id);
         if(existingPart != null) {
             existingPart.grab(forEntity, id);
+            if(existingPart.getLine() == null && existingPart.getNode1() == existingPart.getNode2())
+                innerPartChecks.put(existingPart, INNER_PART_CHECK_DELAY);
             return existingPart;
         }
 
         return null;
+    }
+
+    private void checkInnerParts() {
+        if(innerPartChecks.isEmpty())
+            return;
+        var parts = new ArrayList<TransmissionLinePart>();
+        innerPartChecks.entrySet().removeIf(entry -> {
+            var part = entry.getKey();
+            if(entry.getValue() > 0) {
+                entry.setValue(entry.getValue() - 1);
+                return false;
+            }
+            if(part.owner != null && lineParts.get(part.persistentOwnerId) == part)
+                parts.add(part);
+            return true;
+        });
+        remakeMovedWires(parts);
     }
 
     private boolean makeTransmissionLine(TransmissionLinePart linePart) {

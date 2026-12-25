@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.base.IMultiScreenHandlerFactory;
+import org.patryk3211.powergrid.circuits.editor.AbstractCircuitDesignTableMenu;
 import org.patryk3211.powergrid.circuits.editor.CircuitDesignTableBlockEntity;
 import org.patryk3211.powergrid.circuits.schematic.CircuitSchematic;
 import org.patryk3211.powergrid.circuits.schematic.ISchematicHolder;
@@ -79,6 +80,8 @@ public class SaveSchematicC2SPacket implements C2SPacket {
             return;
         var be = player.level().getBlockEntity(pos);
         if(be instanceof CircuitDesignTableBlockEntity table) {
+            if(!(player.containerMenu instanceof AbstractCircuitDesignTableMenu<?> menu) || menu.contentHolder != table)
+                return;
             if(nbt != null) {
                 table.getSchematic().deserializeNbt(player.level().registryAccess(), nbt);
                 table.setSchematicName(name);
